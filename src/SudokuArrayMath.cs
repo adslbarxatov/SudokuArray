@@ -469,6 +469,7 @@ namespace RD_AAOW
 
 		// Поля, обеспечивающие разбор сохранённой статистики игры
 		private static uint[] gameScore;
+		private static uint[] oldGameScore;
 
 #if !ANDROID
 
@@ -581,6 +582,9 @@ namespace RD_AAOW
 		private static uint failedChecks = 100;
 
 		// Текстовые представления полей для статистики игры
+		// Текстовые сообщения о достижениях
+		private static string[] achiCharacters = ["🕐", "🕒", "🕔", "🙂", "😀", "😍", "🥉", "🥈", "🥇"];
+
 		private static string[][] statsDescriptions = [
 			["Общий выигрыш: {0:S}", "Total score: {0:S}"],
 
@@ -593,49 +597,80 @@ namespace RD_AAOW
 			["Длиннейшая цепочка без проверок:\r\n• простые – {0:S}\r\n• средние – {1:S}\r\n• сложные – {2:S}",
 			"Longest chain without checks:\r\n• easy – {0:S}\r\n• medium – {1:S}\r\n• hard – {2:S}"],
 
-			["Правильные предположения: {0:S}", "Successful checks: {0:S}"],
+			["Успешные проверки: {0:S}", "Successful checks: {0:S}"],
 
-			["Достижения\r\n\r\n• «Один или менее» – {0:S}\r\n• «Три или менее» – {1:S}\r\n• «Пять или менее» – {2:S}",
-			"Achievements\r\n\r\n• “One of less” – {0:S}\r\n• “Three of less” – {1:S}\r\n• “Five of less” – {2:S}"],
+			["Достижения\r\n\r\n" + achiCharacters[0] + " «Один или менее» – {0:S}\r\n" +
+				achiCharacters[1] + " «Три или менее» – {1:S}\r\n" +
+				achiCharacters[2] + " «Пять или менее» – {2:S}",
+			"Achievements\r\n\r\n" + achiCharacters[0] + " “One of less” – {0:S}\r\n" +
+				achiCharacters[1] + " “Three of less” – {1:S}\r\n" +
+				achiCharacters[2] + " “Five of less” – {2:S}"],
 
-			["• «Без ошибок / простая» – {0:S}\r\n• «Без ошибок / средняя» – {1:S}\r\n• «Без ошибок / сложная» – {2:S}",
-			"• “No mistakes / easy” – {0:S}\r\n• “No mistakes / medium” – {1:S}\r\n• “No mistakes / hard” – {2:S}"],
+			[achiCharacters[3] + " «Без ошибок / простая» – {0:S}\r\n" +
+				achiCharacters[4] + " «Без ошибок / средняя» – {1:S}\r\n" +
+				achiCharacters[5] + " «Без ошибок / сложная» – {2:S}",
+			achiCharacters[3] + " “No mistakes / easy” – {0:S}\r\n" +
+				achiCharacters[4] + " “No mistakes / medium” – {1:S}\r\n" +
+				achiCharacters[5] + " “No mistakes / hard” – {2:S}"],
 
-			["• Старые «три или менее» – {0:S}\r\n• Старые «без ошибок» – {1:S}",
-			"• Old “three of less” – {0:S}\r\n• Old “no mistakes” – {1:S}"],
+			["🗓️ Старые «три или менее» – {0:S}\r\n🗓️ Старые «без ошибок» – {1:S}",
+			"🗓️ Old “three of less” – {0:S}\r\n🗓️ Old “no mistakes” – {1:S}"],
 
-			["• «За один ход / простая» – {0:S}\r\n• «За один ход / средняя» – {1:S}\r\n• «За один ход / сложная» – {2:S}",
-			"• “In one move / easy” – {0:S}\r\n• “In one move / medium” – {1:S}\r\n• “In one move / hard” – {2:S}"]
+			[achiCharacters[6] + " «За один ход / простая» – {0:S}\r\n" +
+				achiCharacters[7] + " «За один ход / средняя» – {1:S}\r\n" +
+				achiCharacters[8] + " «За один ход / сложная» – {2:S}",
+			achiCharacters[6] + " “In one move / easy” – {0:S}\r\n" +
+				achiCharacters[7] + " “In one move / medium” – {1:S}\r\n" +
+				achiCharacters[8] + " “In one move / hard” – {2:S}"],
+
+			[" секунд", " seconds"]
 			];
 
-		// Текстовые сообщения о достижениях
 		private static string[][] achiDescriptions = [
-			["🕐\r\nДостижение «один или менее»\r\n\r\nВыдаётся каждый раз, когда не более одной проверки сделано в лёгкой игре",
-			"🕐\r\n“One or less” achievement\r\n\r\nAppears every time when one or less checks done on easy game mode"],
+			[achiCharacters[0] + "\r\nДостижение «один или менее»\r\n\r\nВыдаётся каждый раз, " +
+				"когда не более одной проверки сделано в лёгкой игре",
+			achiCharacters[0] + "\r\n“One or less” achievement\r\n\r\nAppears every time when " +
+				"one or less checks done on easy game mode"],
 
-			["🕒\r\nДостижение «три или менее»\r\n\r\nВыдаётся каждый раз, когда не более трёх проверок сделано в средней игре",
-			"🕒\r\n“Three or less” achievement\r\n\r\nAppears every time when three or less checks done on medium game mode"],
+			[achiCharacters[1] + "\r\nДостижение «три или менее»\r\n\r\nВыдаётся каждый раз, " +
+				"когда не более трёх проверок сделано в средней игре",
+			achiCharacters[1] + "\r\n“Three or less” achievement\r\n\r\nAppears every time " +
+				"when three or less checks done on medium game mode"],
 
-			["🕔\r\nДостижение «пять или менее»\r\n\r\nВыдаётся каждый раз, когда не более пяти проверок сделано в сложной игре",
-			"🕔\r\n“Five or less” achievement\r\n\r\nAppears every time when five or less checks done on hard game mode"],
+			[achiCharacters[2] + "\r\nДостижение «пять или менее»\r\n\r\nВыдаётся каждый раз, " +
+				"когда не более пяти проверок сделано в сложной игре",
+			achiCharacters[2] + "\r\n“Five or less” achievement\r\n\r\nAppears every time when " +
+				"five or less checks done on hard game mode"],
 
-			["🙂\r\nДостижение «без ошибок / лёгкое»\r\n\r\nВыдаётся каждый раз, когда все проверки оказываются успешными в лёгкой игре",
-			"🙂\r\n“No mistakes / easy” achievement\r\n\r\nAppears every time when all checks are successful on easy game mode"],
+			[achiCharacters[3] + "\r\nДостижение «без ошибок / лёгкое»\r\n\r\nВыдаётся каждый раз, " +
+				"когда все проверки оказываются успешными в лёгкой игре",
+			achiCharacters[3] + "\r\n“No mistakes / easy” achievement\r\n\r\nAppears every time when " +
+				"all checks are successful on easy game mode"],
 
-			["😀\r\nДостижение «без ошибок / среднее»\r\n\r\nВыдаётся каждый раз, когда все проверки оказываются успешными в средней игре",
-			"😀\r\n“No mistakes / medium” achievement\r\n\r\nAppears every time when all checks are successful on medium game mode"],
+			[achiCharacters[4] + "\r\nДостижение «без ошибок / среднее»\r\n\r\nВыдаётся каждый раз," +
+				" когда все проверки оказываются успешными в средней игре",
+			achiCharacters[4] + "\r\n“No mistakes / medium” achievement\r\n\r\nAppears every time " +
+				"when all checks are successful on medium game mode"],
 
-			["😍\r\nДостижение «без ошибок / сложное»\r\n\r\nВыдаётся каждый раз, когда все проверки оказываются успешными в сложной игре",
-			"😍\r\n“No mistakes / hard” achievement\r\n\r\nAppears every time when all checks are successful on hard game mode"],
+			[achiCharacters[5] + "\r\nДостижение «без ошибок / сложное»\r\n\r\nВыдаётся каждый раз, " +
+				"когда все проверки оказываются успешными в сложной игре",
+			achiCharacters[5] + "\r\n“No mistakes / hard” achievement\r\n\r\nAppears every time when " +
+				"all checks are successful on hard game mode"],
 
-			["🥉\r\nДостижение «за один ход / лёгкое»\r\n\r\nВыдаётся каждый раз, когда последняя проверка в лёгкой игре является единственной",
-			"🥉\r\n“In one move / easy” achievement\r\n\r\nAppears every time when the last check in an easy game is the only one"],
+			[achiCharacters[6] + "\r\nДостижение «за один ход / лёгкое»\r\n\r\nВыдаётся каждый раз, " +
+				"когда последняя проверка в лёгкой игре является единственной",
+			achiCharacters[6] + "\r\n“In one move / easy” achievement\r\n\r\nAppears every time when " +
+				"the last check in an easy game is the only one"],
 
-			["🥈\r\nДостижение «за один ход / среднее»\r\n\r\nВыдаётся каждый раз, когда последняя проверка в средней игре является единственной",
-			"🥈\r\n“In one move / medium” achievement\r\n\r\nAppears every time when the last check in a medium game is the only one"],
+			[achiCharacters[7] + "\r\nДостижение «за один ход / среднее»\r\n\r\nВыдаётся каждый раз, " +
+				"когда последняя проверка в средней игре является единственной",
+			achiCharacters[7] + "\r\n“In one move / medium” achievement\r\n\r\nAppears every time when " +
+				"the last check in a medium game is the only one"],
 
-			["🥇\r\nДостижение «за один ход / сложное»\r\n\r\nВыдаётся каждый раз, когда последняя проверка в сложной игре является единственной",
-			"🥇\r\n“In one move / hard” achievement\r\n\r\nAppears every time when the last check in a hard game is the only one"]
+			[achiCharacters[8] + "\r\nДостижение «за один ход / сложное»\r\n\r\nВыдаётся каждый раз, " +
+				"когда последняя проверка в сложной игре является единственной",
+			achiCharacters[8] + "\r\n“In one move / hard” achievement\r\n\r\nAppears every time when " +
+				"the last check in a hard game is the only one"]
 			];
 
 		// Примечания о доступных цифрах
@@ -1379,85 +1414,99 @@ namespace RD_AAOW
 			return "SF" + Number.ToString ("D2");
 			}
 
-		private static uint GetGameScore (StoredFields Item)
+		/*private static uint GetGameScore (StoredFields Item)
+			{
+			// Если значения ещё не были загружены
+			if (gameScore == null)*/
+		private static void LoadGameScore ()
+			{
+			// Инициализация
+			gameScore = new uint[(int)StoredFields._Size_];
+			oldGameScore = new uint[(int)StoredFields._Size_];
+
+			for (int i = 0; i < gameScore.Length; i++)
+				{
+				switch ((StoredFields)i)
+					{
+					case StoredFields.TimeEasy:
+					case StoredFields.TimeMedium:
+					case StoredFields.TimeHard:
+						// Чем меньше, тем лучше
+						gameScore[i] = uint.MaxValue;
+						break;
+
+					default:
+						// Наоборот
+						gameScore[i] = 0;
+						break;
+					}
+				}
+
+			// Извлечение по старой схеме и проверка наличия обновлённой схемы
+			bool scoresV6 = !string.IsNullOrWhiteSpace (RDGenerics.GetSettings (SFName (0), ""));
+			List<string> valuesNew = [];
+
+			if (!scoresV6)
+				{
+				// !!! Старая схема
+				string line = RDGenerics.GetSettings ("GameScoreU", "");
+				line = DecodeLine (line);
+				valuesNew.AddRange (line.Split (['\t'], StringSplitOptions.RemoveEmptyEntries));
+
+				// Пересохранение
+				for (int i = 0; i < valuesNew.Count; i++)
+					{
+					string sf = SFName (i);
+					RDGenerics.SetSettings (sf, EncodeLine (sf + valuesNew[i]));
+					}
+				}
+			else
+				{
+				// Новая схема
+				for (int i = 0; i < gameScore.Length; i++)
+					{
+					string sf = SFName (i);
+					string sc = DecodeLine (RDGenerics.GetSettings (sf, ""));
+
+					// Защита
+					if (sc.StartsWith (sf))
+						valuesNew.Add (sc.Substring (sf.Length));
+					else
+						valuesNew.Add ("");
+					}
+				}
+
+			// Поля 4 и 5 (unused1 и unused2) забракованы ошибочной версией 5.0.0.0, не используются
+			for (int i = 0; i < gameScore.Length; i++)
+				{
+				uint v;
+				try
+					{
+					v = uint.Parse (valuesNew[i]);
+					}
+				catch
+					{
+					continue;
+					}
+
+				gameScore[i] = v;
+				oldGameScore[i] = v;
+				}
+
+			// Успешно
+			}
+
+		private static uint GetGameScore (StoredFields Item, bool OldScore)
 			{
 			// Если значения ещё не были загружены
 			if (gameScore == null)
-				{
-				// Инициализация
-				gameScore = new uint[(int)StoredFields._Size_];
-				for (int i = 0; i < gameScore.Length; i++)
-					{
-					switch ((StoredFields)i)
-						{
-						case StoredFields.TimeEasy:
-						case StoredFields.TimeMedium:
-						case StoredFields.TimeHard:
-							// Чем меньше, тем лучше
-							gameScore[i] = uint.MaxValue;
-							break;
+				LoadGameScore ();
 
-						default:
-							// Наоборот
-							gameScore[i] = 0;
-							break;
-						}
-					}
+			int idx = (int)Item;
+			if (OldScore)
+				return oldGameScore[idx];
 
-				// Извлечение по старой схеме и проверка наличия обновлённой схемы
-				bool scoresV6 = !string.IsNullOrWhiteSpace (RDGenerics.GetSettings (SFName (0), ""));
-				List<string> valuesNew = [];
-
-				if (!scoresV6)
-					{
-					// Старая схема
-					string line = RDGenerics.GetSettings ("GameScoreU", "");
-					line = DecodeLine (line);
-					valuesNew.AddRange (line.Split (['\t'], StringSplitOptions.RemoveEmptyEntries));
-
-					// Пересохранение
-					for (int i = 0; i < valuesNew.Count; i++)
-						{
-						string sf = SFName (i);
-						RDGenerics.SetSettings (sf, EncodeLine (sf + valuesNew[i]));
-						}
-					}
-				else
-					{
-					// Новая схема
-					for (int i = 0; i < gameScore.Length; i++)
-						{
-						string sf = SFName (i);
-						string sc = DecodeLine (RDGenerics.GetSettings (sf, ""));
-
-						// Защита
-						if (sc.StartsWith (sf))
-							valuesNew.Add (sc.Substring (sf.Length));
-						else
-							valuesNew.Add ("");
-						}
-					}
-
-				// Поля 4 и 5 (unused1 и unused2) забракованы ошибочной версией 5.0.0.0, не используются
-				for (int i = 0; i < gameScore.Length; i++)
-					{
-					uint v;
-					try
-						{
-						v = uint.Parse (valuesNew[i]);
-						}
-					catch
-						{
-						continue;
-						}
-
-					gameScore[i] = v;
-					}
-
-				// Успешно
-				}
-
-			return gameScore[(int)Item];
+			return gameScore[idx];
 			}
 
 		private static void SetGameScore (StoredFields Item, uint Value)
@@ -1467,6 +1516,7 @@ namespace RD_AAOW
 
 			string sf = SFName (idx);
 			RDGenerics.SetSettings (sf, EncodeLine (sf + Value.ToString ()));
+			//((MasterPage)RDInterface.MasterPage).SendScoreToGoogle (Item, Value.ToString ());
 			}
 
 		/// <summary>
@@ -1510,20 +1560,20 @@ namespace RD_AAOW
 				case ScoreTypes.RegularWinning:
 				default:
 					item = (StoredFields)((byte)StoredFields.ChainEasy + baseOffset);
-					v = GetGameScore (item);
+					v = GetGameScore (item, false);
 					if (Value > v)
 						SetGameScore (item, Value);
 
-					v = GetGameScore (StoredFields.TotalChecks);
+					v = GetGameScore (StoredFields.TotalChecks, false);
 					SetGameScore (StoredFields.TotalChecks, v + 1);
-					v = GetGameScore (StoredFields.CorrectChecks);
+					v = GetGameScore (StoredFields.CorrectChecks, false);
 					SetGameScore (StoredFields.CorrectChecks, v + 1);
 
 					return multiplier * Value * Value;
 
 				// Штраф
 				case ScoreTypes.Penalty:
-					v = GetGameScore (StoredFields.TotalChecks);
+					v = GetGameScore (StoredFields.TotalChecks, false);
 					SetGameScore (StoredFields.TotalChecks, v + 1);
 
 					return 10 * (4 - multiplier);
@@ -1532,12 +1582,12 @@ namespace RD_AAOW
 				case ScoreTypes.GameCompletion:
 					// Количество выигранных игр
 					item = (StoredFields)((byte)StoredFields.WinsEasy + baseOffset);
-					v = GetGameScore (item);
+					v = GetGameScore (item, false);
 					SetGameScore (item, v + 1);
 
 					// Лучшее время
 					item = (StoredFields)((byte)StoredFields.TimeEasy + baseOffset);
-					v = GetGameScore (item);
+					v = GetGameScore (item, false);
 
 					double seconds = (DateTime.Now - GameStartDate).TotalSeconds;
 					if ((seconds <= gameScore_TimeLimit) && (seconds < v))
@@ -1548,7 +1598,7 @@ namespace RD_AAOW
 						{
 						if (CheckAchievement (i))
 							{
-							v = GetGameScore (i);
+							v = GetGameScore (i, false);
 							SetGameScore (i, v + 1);
 							}
 						}
@@ -1565,7 +1615,7 @@ namespace RD_AAOW
 		public static void UpdateGameScore (bool Penalty, uint Value)
 			{
 			// Загрузка значения
-			uint v = GetGameScore (StoredFields.TotalScore);
+			uint v = GetGameScore (StoredFields.TotalScore, false);
 
 			// Обновление
 			if (Penalty)
@@ -1586,6 +1636,9 @@ namespace RD_AAOW
 
 			// Запись значения
 			SetGameScore (StoredFields.TotalScore, v);
+#if ENABLE_GPG
+			((MasterPage)RDInterface.MasterPage).SendScoreToGoogle (StoredFields.TotalScore, v.ToString ());
+#endif
 			}
 
 		/// <summary>
@@ -1658,6 +1711,32 @@ namespace RD_AAOW
 				case StoredFields.Achi_OneMove_Medium:
 				case StoredFields.Achi_OneMove_Hard:
 					return achiDescriptions[offset][lng];
+				}
+
+			return "";
+			}
+
+		/// <summary>
+		/// Метод получает символ достижения по его номеру
+		/// </summary>
+		/// <param name="AchiNumber">Номер достижения</param>
+		/// <returns>Возвращает пустую строку, если номер указан некорректно</returns>
+		public static string GetAchievementCharacter (StoredFields AchiNumber)
+			{
+			int offset = (int)AchiNumber - (int)StoredFields.Achi_OneOrLess_Easy;
+
+			switch (AchiNumber)
+				{
+				case StoredFields.Achi_OneOrLess_Easy:
+				case StoredFields.Achi_ThreeOrLess_Medium:
+				case StoredFields.Achi_FiveOrLess_Hard:
+				case StoredFields.Achi_NoMistakes_Easy:
+				case StoredFields.Achi_NoMistakes_Medium:
+				case StoredFields.Achi_NoMistakes_Hard:
+				case StoredFields.Achi_OneMove_Easy:
+				case StoredFields.Achi_OneMove_Medium:
+				case StoredFields.Achi_OneMove_Hard:
+					return achiCharacters[offset];
 				}
 
 			return "";
@@ -2300,6 +2379,16 @@ namespace RD_AAOW
 				}
 			}
 
+		private static string BuildStatsLine (string CurrentValue, float DiffValue, string DiffValueAsString)
+			{
+			string sign = DiffValue < 0 ? "" : "+";
+
+			if (DiffValue == 0.0f)
+				return CurrentValue;
+
+			return CurrentValue + " (" + sign + DiffValueAsString + ")";
+			}
+
 		/// <summary>
 		/// Возвращает два раздела статистики:
 		///  0. Выигрыши;
@@ -2309,16 +2398,28 @@ namespace RD_AAOW
 			{
 			// 0
 			List<string> values = [];
-			values.Add (GetGameScore (StoredFields.TotalScore).ToString ("#,#0") + ScoreChar);
+
+			uint current = GetGameScore (StoredFields.TotalScore, false);
+			int diff = (int)current - (int)GetGameScore (StoredFields.TotalScore, true);
+
+			/*values.Add (GetGameScore (StoredFields.TotalScore).ToString ("#,#0") + ScoreChar);*/
+			values.Add (BuildStatsLine (current.ToString ("#,#0") + ScoreChar, diff, diff.ToString ("#,#0")));
 
 			// 1 – 3
 			for (StoredFields i = StoredFields.WinsEasy; i <= StoredFields.WinsHard; i++)
-				values.Add (GetGameScore (i).ToString ());
+				{
+				current = GetGameScore (i, false);
+				diff = (int)current - (int)GetGameScore (i, true);
+
+				/*values.Add (GetGameScore (i).ToString ());*/
+				values.Add (BuildStatsLine (current.ToString (), diff, diff.ToString ()));
+				}
 
 			// 4 – 6
+			byte lng = (byte)RDLocale.CurrentLanguage;
 			for (StoredFields i = StoredFields.TimeEasy; i <= StoredFields.TimeHard; i++)
 				{
-				uint bestTime = GetGameScore (i);
+				uint bestTime = GetGameScore (i, false);
 				bool showTime = (bestTime <= gameScore_TimeLimit);
 
 				if (!showTime)
@@ -2327,42 +2428,91 @@ namespace RD_AAOW
 					continue;
 					}
 
+				diff = (int)bestTime - (int)GetGameScore (i, true);
+				
+				// Увеличение результата по времени не является штатной ситуацией, игнорируем
+				if (diff > 0)
+					diff = 0;
+
 				string s = (bestTime % 60).ToString ("D2");
 				bestTime /= 60;
 				string m = (bestTime % 60).ToString ("D2");
 				bestTime /= 60;
 				string h = bestTime.ToString ();
-				values.Add (h + ":" + m + ":" + s);
+
+				values.Add (BuildStatsLine (h + ":" + m + ":" + s, diff, diff.ToString () + statsDescriptions[9][lng]));
 				}
 
 			// 7 – 9
 			for (StoredFields i = StoredFields.ChainEasy; i <= StoredFields.ChainHard; i++)
-				values.Add (GetGameScore (i).ToString ());
+				{
+				/*values.Add (GetGameScore (i).ToString ());*/
+				current = GetGameScore (i, false);
+				diff = (int)current - (int)GetGameScore (i, true);
+
+				values.Add (BuildStatsLine (current.ToString (), diff, diff.ToString ()));
+				}
 
 			// 10
-			float accuracy = 100.0f * (float)GetGameScore (StoredFields.CorrectChecks);
-			accuracy /= (float)GetGameScore (StoredFields.TotalChecks);
-			values.Add (float.IsNaN (accuracy) ? "—" : accuracy.ToString ("#0.0") + "%");
+			float accuracy = 100.0f * GetGameScore (StoredFields.CorrectChecks, false);
+			accuracy /= GetGameScore (StoredFields.TotalChecks, false);
+
+			float accDiff = 100.0f * GetGameScore (StoredFields.CorrectChecks, true);
+			accDiff = accuracy - accDiff / GetGameScore (StoredFields.TotalChecks, true);
+			if (float.IsNaN (accDiff))
+				accDiff = 0.0f;
+
+			if (float.IsNaN (accuracy))
+				values.Add ("—");
+			else
+				values.Add (BuildStatsLine (accuracy.ToString ("#0.0") + "%", accDiff, accDiff.ToString ("#0.0") + "%"));
+			/*values.Add (float.IsNaN (accuracy) ? "—" : accuracy.ToString ("#0.0") + "%");*/
 
 			// 11 – 13
 			for (StoredFields i = StoredFields.Achi_OneOrLess_Easy; i <= StoredFields.Achi_FiveOrLess_Hard; i++)
-				values.Add (GetGameScore (i).ToString ());
+				{
+				/*values.Add (GetGameScore (i).ToString ());*/
+				current = GetGameScore (i, false);
+				diff = (int)current - (int)GetGameScore (i, true);
+
+				values.Add (BuildStatsLine (current.ToString (), diff, diff.ToString ()));
+				}
 
 			// 14 – 16
 			for (StoredFields i = StoredFields.Achi_NoMistakes_Easy; i <= StoredFields.Achi_NoMistakes_Hard; i++)
-				values.Add (GetGameScore (i).ToString ());
+				{
+				/*values.Add (GetGameScore (i).ToString ());*/
+				current = GetGameScore (i, false);
+				diff = (int)current - (int)GetGameScore (i, true);
+
+				values.Add (BuildStatsLine (current.ToString (), diff, diff.ToString ()));
+				}
 
 			// 17, 18
-			values.Add (GetGameScore (StoredFields.OldAchi_ThreeOrLess).ToString ());
-			values.Add (GetGameScore (StoredFields.OldAchi_NoMistakes).ToString ());
+			/*values.Add (GetGameScore (StoredFields.OldAchi_ThreeOrLess).ToString ());*/
+			current = GetGameScore (StoredFields.OldAchi_ThreeOrLess, false);
+			diff = (int)current - (int)GetGameScore (StoredFields.OldAchi_ThreeOrLess, true);
+
+			values.Add (BuildStatsLine (current.ToString (), diff, diff.ToString ()));
+
+			/*values.Add (GetGameScore (StoredFields.OldAchi_NoMistakes).ToString ());*/
+			current = GetGameScore (StoredFields.OldAchi_NoMistakes, false);
+			diff = (int)current - (int)GetGameScore (StoredFields.OldAchi_NoMistakes, true);
+
+			values.Add (BuildStatsLine (current.ToString (), diff, diff.ToString ()));
 
 			// 19 – 21
 			for (StoredFields i = StoredFields.Achi_OneMove_Easy; i <= StoredFields.Achi_OneMove_Hard; i++)
-				values.Add (GetGameScore (i).ToString ());
+				{
+				/*values.Add (GetGameScore (i).ToString ());*/
+				current = GetGameScore (i, false);
+				diff = (int)current - (int)GetGameScore (i, true);
+
+				values.Add (BuildStatsLine (current.ToString (), diff, diff.ToString ()));
+				}
 
 			// Сборка
 			string[] res = ["", ""];
-			byte lng = (byte)RDLocale.CurrentLanguage;
 
 			res[0] = string.Format (statsDescriptions[0][lng], values[0]);
 			res[0] += RDLocale.RNRN + string.Format (statsDescriptions[1][lng], values[1], values[2], values[3]);

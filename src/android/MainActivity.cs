@@ -1,5 +1,6 @@
 ﻿using Android.App;
 using Android.Content;
+using Android.Gms.Games;
 using Android.OS;
 using Android.Views;
 using Microsoft.Maui;
@@ -46,6 +47,11 @@ namespace RD_AAOW
 
 			// Инициализация и запуск
 			base.OnCreate (savedInstanceState);
+
+#if ENABLE_GPG
+			// Обязательная инициализация GPGS v2 при запуске
+			PlayGamesSdk.Initialize (this);
+#endif
 			}
 		}
 	}

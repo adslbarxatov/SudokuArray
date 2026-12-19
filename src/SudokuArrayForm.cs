@@ -536,8 +536,9 @@ namespace RD_AAOW
 							continue;
 
 						string achiText = SudokuArrayMath.GetAchievementDescription (i);
-						int left = achiText.IndexOf (RDLocale.RN);
-						achiLine += (" " + achiText.Substring (0, left));
+						/*int left = achiText.IndexOf (RDLocale.RN);
+						achiLine += (" " + achiText.Substring (0, left));*/
+						achiLine += (" " + SudokuArrayMath.GetAchievementCharacter (i));
 
 						uint tip = 1u << (int)i;
 						if ((RDGenerics.TipsState & tip) == 0)

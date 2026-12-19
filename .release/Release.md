@@ -1,17 +1,17 @@
-﻿⁑ 6.0.5 ⁑
+﻿⁑ 6.1 ⁑
 
 _en_us_
 
-- Updated the method of retrieving of the release version;
-- `Android`: the app targets `API 37` / `.NET 11` now;
-- Internal assemblies have been updated
+- App can now display increments for stats counters in the current game session;
+- Implemented the ability to send game stats to Google account of the player;
+- Updated the method of retrieving of the release version
 
 ⁂
 
 _ru_ru_
 
-- Обновлён метод получения версии релиза;
-- `Android`: приложение перенацелено на `API 37` / `.NET 11`;
-- Обновлены внутренние сборки приложения
+- Приложение теперь может отображать приращения счётчиков статистики в текущей игровой сессии;
+- Реализована возможность отправки игровой статистики в учётную запись Google игрока;
+- Обновлён метод получения версии релиза
 
 ⁂

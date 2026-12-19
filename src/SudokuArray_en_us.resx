@@ -210,15 +210,6 @@
   <data name="ClearButton" xml:space="preserve">
     <value>Return</value>
   </data>
-  <data name="AppModeMessage" xml:space="preserve">
-    <value>Game mode is active: {1:S}
-
-Current difficulty: {0:S}
-
-The app is tracking wins: {1:S}
-
-Changing generated cells is not possible: {1:S}</value>
-  </data>
   <data name="AppModeFlag" xml:space="preserve">
     <value>Adjust the interface for game mode</value>
   </data>

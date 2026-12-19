@@ -210,15 +210,6 @@
   <data name="ClearButton" xml:space="preserve">
     <value>Вернуть</value>
   </data>
-  <data name="AppModeMessage" xml:space="preserve">
-    <value>Игровой режим активен: {1:S}
-
-Текущая сложность: {0:S}
-
-Приложение ведёт учёт выигрышей: {1:S}
-
-Изменение сгенерированных ячеек недоступно: {1:S}</value>
-  </data>
   <data name="AppModeFlag" xml:space="preserve">
     <value>Адаптировать интерфейс под игровой режим</value>
   </data>
