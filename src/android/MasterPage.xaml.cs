@@ -20,24 +20,13 @@ namespace RD_AAOW
 			{
 			InitializeComponent ();
 			}
-
-		/*/// <summary>
-		/// Возвращает true, если для данного экземпляра доступна запись результатов в аккаунт Google
-		/// </summary>
-		public bool IsLoggedIn
-			{
-			get
-				{
-				return isLoggedIn;
-				}
-			}*/
 		
 		// Валидаторы доступа к аккаунту
 		private bool isLoggedIn = false;
 		private bool isLogInChecked = false;
 
 		// Дескрипторы записи статистики
-		private const string PGPEvent = "UpdateScore";
+		private const string PGPEvent = "UpdateScore2212";
 		private ILeaderboardsClient leaderboardsClient;
 		private IGameStatsClient gameStatsClient;
 
@@ -70,16 +59,12 @@ namespace RD_AAOW
 			IGamesSignInClient signInClient = PlayGames.GetGamesSignInClient (activity);
 
 			// Обращение
-			/*var authResult = await signInClient.IsAuthenticated ().AsTask<AuthenticationResult> ();*/
 			bool tried = false;
 
 		retryAuth:
 			AuthenticationResult authResult = await signInClient.IsAuthenticated ().AsAsync<AuthenticationResult> ();
 			if (authResult == null)
-				/*{
-				RDInterface.ShowBalloon ("GPG is unavailable [point 1]", true);*/
 				return;
-			/*}*/
 
 			if (authResult.IsAuthenticated)
 				{
@@ -89,10 +74,8 @@ namespace RD_AAOW
 				gameStatsClient = PlayGames.GetGameStatsClient (activity);
 
 				// Успешно
-				/*RDInterface.ShowBalloon ("Logged in GPG [point 5]", true);*/
 				return;
 				}
-			/*else*/
 
 			// Попытка ручного входа в аккаунт через штатный интерфейс GPG
 			if (!tried)
@@ -114,10 +97,7 @@ namespace RD_AAOW
 			{
 			// Защита
 			if (!isLoggedIn)
-				/*{
-				RDInterface.ShowBalloon ("GPG is unavailable [point 3]", true);*/
 				return;
-			/*}*/
 
 			uint[] score = SudokuArrayMath.GetScore ();
 			if (score == null)
@@ -125,27 +105,38 @@ namespace RD_AAOW
 
 			PlayerGameEvent.Builder pgeb = new PlayerGameEvent.Builder (PGPEvent);
 
-#if true
-			// !!! Временный вариант
-			pgeb.AddProperty (StoredFields.TotalScore.ToString (), score[0].ToString ());
-#else
+			/*pgeb.AddProperty (StoredFields.TotalScore.ToString (), score[0].ToString ());*/
 			for (StoredFields i = 0; i < StoredFields._Size_; i++)
 				{
 				switch (i)
 					{
+					// Не используются
 					case StoredFields._Unused1_:
 					case StoredFields._Unused2_:
+						continue;
+
+					case StoredFields.TotalScore:
+					case StoredFields.WinsEasy:
+					case StoredFields.WinsMedium:
+					case StoredFields.WinsHard:
+					case StoredFields.ChainEasy:
+					case StoredFields.ChainMedium:
+					case StoredFields.ChainHard:
+					case StoredFields.TimeEasy:
+					case StoredFields.TimeMedium:
+					case StoredFields.TimeHard:
+						break;
+
+					// !!! Временный вариант
+					default:
 						continue;
 					}
 
 				pgeb.AddProperty (i.ToString (), (long)score[(int)i]);
 				}
-#endif
 
 			gameStatsClient.RecordEvent (pgeb.Build ());
 			gameStatsClient.RequestEventsUpload ();
-			/*gameStatsClient.RequestEventsUpload ();
-			RDInterface.ShowBalloon ("Results sent to GPG [point 4]", true);*/
 			}
 
 #endif
