@@ -56,7 +56,8 @@ namespace RD_AAOW
 		private StackLayout numbersField = [];
 		private StackLayout inputField = [];
 
-		private Switch gameModeSwitch, keepScreenOnSwitch, showFreeDigitsSwitch, showStatsOnWinSwitch;
+		private Switch gameModeSwitch, keepScreenOnSwitch, showFreeDigitsSwitch, showStatsOnWinSwitch,
+			googlePlayGamesSwitch;
 
 		#endregion
 
@@ -278,6 +279,19 @@ namespace RD_AAOW
 			#endregion
 
 			#region Страница настроек
+
+			googlePlayGamesSwitch = RDInterface.ApplySwitchSettings (settingsPage, "GooglePlayGamesSwitch", false,
+				settingsFieldBackColor, GooglePlayGamesSwitch_Toggled,
+#if ENABLE_GPG
+				SudokuArrayMath.SendToGooglePlayGames
+#else
+				false
+#endif
+				);
+			RDInterface.ApplyLabelSettings (settingsPage, "GooglePlayGamesLabel", RDLocale.GetText ("GooglePlayGamesLabel"),
+				RDLabelTypes.DefaultLeft);
+			RDInterface.ApplyLabelSettings (settingsPage, "GooglePlayGamesTip", RDLocale.GetText ("GooglePlayGamesTip"),
+				RDLabelTypes.TipJustify);
 
 			gameModeSwitch = RDInterface.ApplySwitchSettings (settingsPage, "GameModeSwitch", false,
 				settingsFieldBackColor, GameModeSwitch_Toggled, SudokuArrayMath.AppModeIsGame);
@@ -613,6 +627,8 @@ namespace RD_AAOW
 				case 21:
 					if (!await FindSolution (false))
 						await ApplyPenalty ();
+
+					SendScoreToGoogle ();
 					break;
 
 				// Сброс решения
@@ -775,7 +791,7 @@ namespace RD_AAOW
 			SudokuArrayMath.SetProperty (b, PropertyTypes.NewColor);
 			}
 
-		// Метод выполняет решение судоку или его проверку
+		// Метод выполняет решение судоку
 		private async void SolveSudoku_Clicked (object sender, EventArgs e)
 			{
 			if (!await FindSolution (true))
@@ -785,10 +801,20 @@ namespace RD_AAOW
 				numberButtons[currentButtonIndex].Focus ();
 			}
 
+		// Метод выполняет проверку решения в игровом режиме
+		private static void SendScoreToGoogle ()
+			{
+#if ENABLE_GPG
+			((MasterPage)RDInterface.MasterPage).SendScoreToGoogle ();
+#endif
+			}
+
 		private async void CheckSolution_Clicked (object sender, EventArgs e)
 			{
 			if (!await FindSolution (false))
 				await ApplyPenalty ();
+
+			SendScoreToGoogle ();
 
 			if (RDGenerics.IsTV && (currentButtonIndex >= 0) && (numberButtons.Count > currentButtonIndex))
 				numberButtons[currentButtonIndex].Focus ();
@@ -1136,11 +1162,31 @@ namespace RD_AAOW
 			return true;
 			}
 
+		// Включение отправки данных в GPG
+		private void GooglePlayGamesSwitch_Toggled (object sender, ToggledEventArgs e)
+			{
+#if ENABLE_GPG
+			SudokuArrayMath.SendToGooglePlayGames = googlePlayGamesSwitch.IsToggled;
+#endif
+			}
+
 		// Выбор режима приложения
 		private void GameModeSwitch_Toggled (object sender, ToggledEventArgs e)
 			{
 			if (sender != null)
 				SudokuArrayMath.AppModeIsGame = gameModeSwitch.IsToggled;
+
+			if (googlePlayGamesSwitch != null)
+				{
+#if ENABLE_GPG
+				if (SudokuArrayMath.AppModeIsGame)
+					googlePlayGamesSwitch.IsEnabled = true;
+				else
+#else
+				if (sender == null)
+#endif
+					googlePlayGamesSwitch.IsEnabled = googlePlayGamesSwitch.IsToggled = false;
+				}
 
 			// Настройка
 			bool game = SudokuArrayMath.AppModeIsGame;

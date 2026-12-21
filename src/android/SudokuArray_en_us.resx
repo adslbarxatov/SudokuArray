@@ -319,4 +319,10 @@ Do you want to start new game anyway?</value>
   <data name="ShowStatsOnWinTip" xml:space="preserve">
     <value>This option enables transition to the statistics section upon winning the current game</value>
   </data>
+  <data name="GooglePlayGamesLabel" xml:space="preserve">
+    <value>Send results to Google Play Games</value>
+  </data>
+  <data name="GooglePlayGamesTip" xml:space="preserve">
+    <value>This option allows you to automatically send game mode results to your Google Play Games profile</value>
+  </data>
 </root>

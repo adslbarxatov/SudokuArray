@@ -415,6 +415,7 @@ namespace RD_AAOW
 		private const string showAffectedCellsPar = "ShowAffectedCells";
 		private const string showFreeDigitsFlagPar = "ShowFreeDigitsFlag";
 		private const string showStatsOnWinFlagPar = "ShowStatsOnWinFlag";
+		private const string sendToGooglePlayGamesPar = "SendToGooglePlayGames";
 
 		// Общие эмоджи
 
@@ -768,6 +769,25 @@ namespace RD_AAOW
 				RDGenerics.SetSettings (appModePar, value);
 				}
 			}
+
+#if ENABLE_GPG
+
+		/// <summary>
+		/// Возвращает или задаёт флаг отправки результатов в Google Play Games
+		/// </summary>
+		public static bool SendToGooglePlayGames
+			{
+			get
+				{
+				return RDGenerics.GetSettings (sendToGooglePlayGamesPar, false);
+				}
+			set
+				{
+				RDGenerics.SetSettings (sendToGooglePlayGamesPar, value);
+				}
+			}
+
+#endif
 
 		/// <summary>
 		/// Возвращает или задаёт флаг отображения подсказки о доступных цифрах
@@ -1607,6 +1627,23 @@ namespace RD_AAOW
 				}
 			}
 
+#if ENABLE_GPG
+
+		/// <summary>
+		/// Метод возвращает полный массив счётчиков для отправки в Google Play Games
+		/// </summary>
+		/// <returns>Возвращает null, если игровой режим неактивен</returns>
+		public static uint[] GetScore ()
+			{
+			// Контроль
+			if (GameMode == MatrixDifficulty.None)
+				return null;
+
+			return gameScore;
+			}
+
+#endif
+
 		/// <summary>
 		/// Метод обновляет суммарный выигрыш
 		/// </summary>
@@ -1636,9 +1673,6 @@ namespace RD_AAOW
 
 			// Запись значения
 			SetGameScore (StoredFields.TotalScore, v);
-#if ENABLE_GPG
-			((MasterPage)RDInterface.MasterPage).SendScoreToGoogle (StoredFields.TotalScore, v.ToString ());
-#endif
 			}
 
 		/// <summary>

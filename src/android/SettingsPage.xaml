@@ -69,6 +69,15 @@
 				WidthRequest="100" Color="#505050" Margin="12" />
 
 			<StackLayout Orientation="Horizontal">
+				<Switch x:Name="GooglePlayGamesSwitch" VerticalOptions="Center" />
+				<Label x:Name="GooglePlayGamesLabel" VerticalOptions="Center" />
+			</StackLayout>
+			<Label x:Name="GooglePlayGamesTip" />
+
+			<BoxView VerticalOptions="Center" HorizontalOptions="Center" HeightRequest="1" 
+				WidthRequest="100" Color="#505050" Margin="12" />
+
+			<StackLayout Orientation="Horizontal">
 				<Switch x:Name="KeepScreenOnSwitch" VerticalOptions="Center" />
 				<Label x:Name="KeepScreenOnLabel" VerticalOptions="Center" />
 			</StackLayout>

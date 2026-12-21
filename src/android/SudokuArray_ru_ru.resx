@@ -319,4 +319,10 @@
   <data name="ShowStatsOnWinTip" xml:space="preserve">
     <value>Опция включает переход в раздел статистики при победе в текущей игре</value>
   </data>
+  <data name="GooglePlayGamesLabel" xml:space="preserve">
+    <value>Отправлять результаты в Google Play Games</value>
+  </data>
+  <data name="GooglePlayGamesTip" xml:space="preserve">
+    <value>Опция позволяет автоматически отправлять результаты игрового режима в профиль Google Play Games</value>
+  </data>
 </root>
