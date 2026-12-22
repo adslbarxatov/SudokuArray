@@ -325,4 +325,7 @@
   <data name="GooglePlayGamesTip" xml:space="preserve">
     <value>Опция позволяет автоматически отправлять результаты игрового режима в профиль Google Play Games</value>
   </data>
+  <data name="GenerationTip" xml:space="preserve">
+    <value>Генерация выполняется...</value>
+  </data>
 </root>

@@ -263,4 +263,7 @@
   <data name="OFPName" xml:space="preserve">
     <value>Выберите файл результатов игры</value>
   </data>
+  <data name="DoingGeneration" xml:space="preserve">
+    <value>Выполняется генерация...</value>
+  </data>
 </root>

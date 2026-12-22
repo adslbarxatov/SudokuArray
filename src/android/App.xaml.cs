@@ -262,14 +262,14 @@ namespace RD_AAOW
 			inputSL[inputSL.Count - 1].Add (menuButton);
 
 			// Подсказка о выполнении решения
-			solutionTipLabel = RDInterface.ApplyLabelSettings (solutionPage, null, RDLocale.GetText ("SolutionTip"),
+			solutionTipLabel = RDInterface.ApplyLabelSettings (solutionPage, null, " " /*RDLocale.GetText ("SolutionTip")*/,
 				RDLabelTypes.TipCenter);
 			inputField.Add (solutionTipLabel);
 
 			masterField.Add (inputField);
 
 			// Загрузка расположения клавиатуры
-			SetInterfaceState (true);
+			SetInterfaceState (true, false);
 
 			// Этот список нужен в нескольких местах
 			difficultyVariants.Add (SudokuArrayMath.EasyPrefix + RDLocale.GetText ("Difficulty0"));
@@ -860,11 +860,11 @@ namespace RD_AAOW
 				}
 
 			// Решение задачи
-			SetInterfaceState (false);
+			SetInterfaceState (false, false);
 
 			await Task.Run<bool> (SudokuArrayMath.FindSolution);
 
-			SetInterfaceState (true);
+			SetInterfaceState (true, false);
 
 			// Разбор решения
 			switch (SudokuArrayMath.CurrentStatus)
@@ -1017,10 +1017,12 @@ namespace RD_AAOW
 			}
 
 		// Метод выполняет блокировку / разблокировку интерфейса
-		private void SetInterfaceState (bool Enabled)
+		private void SetInterfaceState (bool Enabled, bool Generation)
 			{
 			numbersField.IsEnabled = menuButton.IsVisible = Enabled;
+			solutionTipLabel.Text = RDLocale.GetText (Generation ? "GenerationTip" : "SolutionTip");
 			solutionTipLabel.IsVisible = !Enabled;
+
 			for (int i = 0; i < inputButtons.Count; i++)
 				inputButtons[i].IsEnabled = Enabled;
 
@@ -1131,13 +1133,15 @@ namespace RD_AAOW
 				return false;
 
 			// Запуск
-			SetInterfaceState (false);
+			SetInterfaceState (false, true);
 			solutionButton.IsVisible = false;
 
 			SudokuArrayMath.SetGenerationDifficulty ((MatrixDifficulty)res);
-			await Task.Run<bool> (SudokuArrayMath.GenerateMatrix);
+			
+			uint rounds = await Task.Run<uint> (SudokuArrayMath.GenerateMatrix);
+			SudokuArrayMath.UpdateGenerationRounds (rounds);
 
-			SetInterfaceState (true);
+			SetInterfaceState (true, true);
 
 			// Отображение результата
 			for (int r = 0; r < SudokuArrayMath.SideSize; r++)

@@ -20,24 +20,29 @@ namespace RD_AAOW
 			{
 			InitializeComponent ();
 			}
-		
+
+#if ENABLE_GPG
+
 		// Валидаторы доступа к аккаунту
 		private bool isLoggedIn = false;
 		private bool isLogInChecked = false;
 
-		// Дескрипторы записи статистики
+		// Ссылки на схему данных в GPG
 		private const string PGPEvent = "UpdateScore2212";
+		private static string[] lbIDs = [
+			"CgkIxei2rM4OEAIQEg",	// Total score
+			];
+
+		// Дескрипторы записи статистики
 		private ILeaderboardsClient leaderboardsClient;
 		private IGameStatsClient gameStatsClient;
-
-#if ENABLE_GPG
 
 		// Проверка доступа к аккаунту Google
 		protected override void OnAppearing ()
 			{
 			base.OnAppearing ();
 
-			if (SudokuArrayMath.SendToGooglePlayGames && !isLogInChecked && !isLoggedIn)
+			if (!isLogInChecked && SudokuArrayMath.SendToGooglePlayGames && !isLoggedIn)
 				{
 				isLogInChecked = true;
 
@@ -108,14 +113,27 @@ namespace RD_AAOW
 			/*pgeb.AddProperty (StoredFields.TotalScore.ToString (), score[0].ToString ());*/
 			for (StoredFields i = 0; i < StoredFields._Size_; i++)
 				{
+				// Защита от посторонних значений
+				int idx = (int)i;
+				if ((score[idx] == 0) || (score[idx] == uint.MaxValue))
+					continue;
+
 				switch (i)
 					{
 					// Не используются
 					case StoredFields._Unused1_:
 					case StoredFields._Unused2_:
+					case StoredFields._Unused3_:
+					case StoredFields._Unused4_:
 						continue;
 
+					// Статистика и таблицы лидеров
 					case StoredFields.TotalScore:
+						pgeb.AddProperty (i.ToString (), (long)score[idx]);
+						leaderboardsClient.SubmitScore (lbIDs[idx], (long)score[idx]);
+						break;
+
+					// Только статистика
 					case StoredFields.WinsEasy:
 					case StoredFields.WinsMedium:
 					case StoredFields.WinsHard:
@@ -125,6 +143,7 @@ namespace RD_AAOW
 					case StoredFields.TimeEasy:
 					case StoredFields.TimeMedium:
 					case StoredFields.TimeHard:
+						pgeb.AddProperty (i.ToString (), (long)score[idx]);
 						break;
 
 					// !!! Временный вариант
@@ -132,7 +151,7 @@ namespace RD_AAOW
 						continue;
 					}
 
-				pgeb.AddProperty (i.ToString (), (long)score[(int)i]);
+				/*pgeb.AddProperty (i.ToString (), (long)score[(int)i]);*/
 				}
 
 			gameStatsClient.RecordEvent (pgeb.Build ());

@@ -263,4 +263,7 @@ Do you want to start new game anyway?</value>
   <data name="OFPName" xml:space="preserve">
     <value>Select a game results file</value>
   </data>
+  <data name="DoingGeneration" xml:space="preserve">
+    <value>Generation in progress...</value>
+  </data>
 </root>

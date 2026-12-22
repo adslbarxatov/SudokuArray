@@ -663,7 +663,8 @@ namespace RD_AAOW
 			MatrixDifficulty diff = (MatrixDifficulty)uint.Parse (n);
 			SudokuArrayMath.SetGenerationDifficulty (diff);
 
-			SudokuArrayMath.GenerateMatrix ();
+			uint rounds = SudokuArrayMath.GenerateMatrix ();
+			SudokuArrayMath.UpdateGenerationRounds (rounds);
 
 			// Отображение результата
 			for (int r = 0; r < SudokuArrayMath.SideSize; r++)

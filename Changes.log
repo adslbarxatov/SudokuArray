@@ -1,5 +1,12 @@
 SudokuArray: changes log
 
+Version 6.1.4:
+• Implemented the ability to fill leaderboards on Google Play Games;
+• App now fills default game stats on GPG properly (total score, wins, chains and best time);
+• Game stats on GPG have been protected from empty values;
+• Old achievements have been added to new counters “NoMistakes – medium” and “ThreeOrLess – medium”;
+• Added the stats counter for matrix generations in game mode
+
 Version 6.1:
 • App can now display increments for stats counters in the current game session;
 • Android: implemented the ability to send game stats to Google Play Games account of the player

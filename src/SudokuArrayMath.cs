@@ -289,12 +289,12 @@ namespace RD_AAOW
 		/// <summary>
 		/// Поле, ранее использовавшееся для хранения неразделённых достижений «не более трёх»
 		/// </summary>
-		OldAchi_ThreeOrLess = 12,
+		_Unused3_ = 12,
 
 		/// <summary>
 		/// Поле, ранее использовавшееся для хранения неразделённых достижений «без ошибок»
 		/// </summary>
-		OldAchi_NoMistakes = 13,
+		_Unused4_ = 13,
 
 		/// <summary>
 		/// Общее число проверок
@@ -350,6 +350,11 @@ namespace RD_AAOW
 		/// Достижение «одним ходом» на высокой сложности
 		/// </summary>
 		Achi_OneMove_Hard = 22 + MatrixDifficulty.Hard,
+
+		/// <summary>
+		/// Количество проходов генерации таблицы в режиме игры
+		/// </summary>
+		GenerationRounds = 25,
 
 		/// <summary>
 		/// Размер списка полей
@@ -614,8 +619,9 @@ namespace RD_AAOW
 				achiCharacters[4] + " “No mistakes / medium” – {1:S}\r\n" +
 				achiCharacters[5] + " “No mistakes / hard” – {2:S}"],
 
-			["🗓️ Старые «три или менее» – {0:S}\r\n🗓️ Старые «без ошибок» – {1:S}",
-			"🗓️ Old “three of less” – {0:S}\r\n🗓️ Old “no mistakes” – {1:S}"],
+			/*["🗓️ Старые «три или менее» – {0:S}\r\n🗓️ Старые «без ошибок» – {1:S}",
+			"🗓️ Old “three of less” – {0:S}\r\n🗓️ Old “no mistakes” – {1:S}"],*/
+			["", ""],
 
 			[achiCharacters[6] + " «За один ход / простая» – {0:S}\r\n" +
 				achiCharacters[7] + " «За один ход / средняя» – {1:S}\r\n" +
@@ -624,7 +630,9 @@ namespace RD_AAOW
 				achiCharacters[7] + " “In one move / medium” – {1:S}\r\n" +
 				achiCharacters[8] + " “In one move / hard” – {2:S}"],
 
-			[" секунд", " seconds"]
+			[" секунд", " seconds"],
+
+			["Раундов генерации: {0:S}", "Generation rounds: {0:S}"],
 			];
 
 		private static string[][] achiDescriptions = [
@@ -1391,7 +1399,7 @@ namespace RD_AAOW
 					cells.Add (i * SideSize + j);
 					}
 				}
-			UInt16[,] mtc = (UInt16[,])mtx.Clone ();    // Чистая копия, не содержащая прогонов
+			UInt16[,] mtc = (UInt16[,])mtx.Clone ();	// Чистая копия, не содержащая прогонов
 
 			// Заполнение
 			for (int k = 0; k < KnownValues; k++)
@@ -1405,7 +1413,7 @@ namespace RD_AAOW
 				int i = cell / SideSize;
 				int j = cell % SideSize;
 				uint value = mtx[i, j];
-				if (value == 0) // Такого не должно быть, но почему-то бывает
+				if (value == 0)	// Такого не должно быть, но почему-то бывает
 					return false;
 
 				List<uint> digits = [];
@@ -1434,10 +1442,6 @@ namespace RD_AAOW
 			return "SF" + Number.ToString ("D2");
 			}
 
-		/*private static uint GetGameScore (StoredFields Item)
-			{
-			// Если значения ещё не были загружены
-			if (gameScore == null)*/
 		private static void LoadGameScore ()
 			{
 			// Инициализация
@@ -1496,7 +1500,7 @@ namespace RD_AAOW
 					}
 				}
 
-			// Поля 4 и 5 (unused1 и unused2) забракованы ошибочной версией 5.0.0.0, не используются
+			// Чтение значений
 			for (int i = 0; i < gameScore.Length; i++)
 				{
 				uint v;
@@ -1511,6 +1515,30 @@ namespace RD_AAOW
 
 				gameScore[i] = v;
 				oldGameScore[i] = v;
+				}
+
+			// Склеивание значений
+			if ((gameScore[(int)StoredFields._Unused3_] != 0) || (gameScore[(int)StoredFields._Unused4_] != 0))
+				{
+				int idx = (int)StoredFields._Unused1_;
+				gameScore[idx] = oldGameScore[idx] = 0;
+				RDGenerics.SetSettings (SFName (idx), "");
+
+				idx = (int)StoredFields._Unused2_;
+				gameScore[idx] = oldGameScore[idx] = 0;
+				RDGenerics.SetSettings (SFName (idx), "");
+
+				idx = (int)StoredFields._Unused3_;
+				int idxn = (int)StoredFields.Achi_ThreeOrLess_Medium;
+				gameScore[idxn] += gameScore[idx];
+				RDGenerics.SetSettings (SFName (idxn), EncodeLine (SFName (idxn) + gameScore[idxn]));
+				RDGenerics.SetSettings (SFName (idx), "");
+
+				idx = (int)StoredFields._Unused4_;
+				idxn = (int)StoredFields.Achi_NoMistakes_Medium;
+				gameScore[idxn] += gameScore[idx];
+				RDGenerics.SetSettings (SFName (idxn), EncodeLine (SFName (idxn) + gameScore[idxn]));
+				RDGenerics.SetSettings (SFName (idx), "");
 				}
 
 			// Успешно
@@ -1536,7 +1564,6 @@ namespace RD_AAOW
 
 			string sf = SFName (idx);
 			RDGenerics.SetSettings (sf, EncodeLine (sf + Value.ToString ()));
-			//((MasterPage)RDInterface.MasterPage).SendScoreToGoogle (Item, Value.ToString ());
 			}
 
 		/// <summary>
@@ -1676,6 +1703,17 @@ namespace RD_AAOW
 			}
 
 		/// <summary>
+		/// Метод обновляет число генераций таблиц для игрового режима
+		/// </summary>
+		/// <param name="Increment">Величина приращения счётчика</param>
+		public static void UpdateGenerationRounds (uint Increment)
+			{
+			uint v = GetGameScore (StoredFields.GenerationRounds, false);
+			v += Increment;
+			SetGameScore (StoredFields.GenerationRounds, v);
+			}
+
+		/// <summary>
 		/// Метод проверяет наличие факта достижения по его номеру
 		/// </summary>
 		/// <param name="AchiNumber">Номер достижения</param>
@@ -1714,10 +1752,10 @@ namespace RD_AAOW
 				case StoredFields.Achi_OneMove_Hard:
 					return (difficulty == MatrixDifficulty.Hard) && (successfulChecks + failedChecks < 1);
 
-				// Старые достижения (не обновляются – только отображение)
+				/*// Старые достижения (не обновляются – только отображение)
 				case StoredFields.OldAchi_NoMistakes:
 				case StoredFields.OldAchi_ThreeOrLess:
-					return false;
+					return false;*/
 				}
 
 			return false;
@@ -1979,16 +2017,19 @@ namespace RD_AAOW
 		/// <summary>
 		/// Метод формирует матрицу судоку с указанным уровнем сложности
 		/// </summary>
-		public static bool GenerateMatrix ()
+		public static uint GenerateMatrix ()
 			{
 			// Поиск решаемой матрицы
 			bool solved = false;
+			uint rounds = 0;
 			UInt16[,] mtc = (UInt16[,])mtx.Clone ();
 
 			while (!solved)
 				{
 				// Генерация потенциально решаемой матрицы
 				solved = true;
+				rounds++;
+
 				while (!FillMatrix ())
 					;
 
@@ -2017,7 +2058,9 @@ namespace RD_AAOW
 			mtx = (UInt16[,])mtc.Clone ();
 			UploadResultMatrix ();
 			currentStatus = SolutionResults.SolutionFound;
-			return true;
+
+			/*return true;*/
+			return rounds;
 			}
 
 #else
@@ -2025,16 +2068,19 @@ namespace RD_AAOW
 		/// <summary>
 		/// Метод формирует матрицу судоку с указанным уровнем сложности
 		/// </summary>
-		public static void GenerateMatrix ()
+		public static uint GenerateMatrix ()
 			{
 			// Поиск решаемой матрицы
 			bool solved = false;
+			uint rounds = 0;
 			UInt16[,] mtc = (UInt16[,])mtx.Clone ();
 
 			while (!solved)
 				{
 				// Генерация потенциально решаемой матрицы
 				solved = true;
+				rounds++;
+
 				while (!FillMatrix ())
 					;
 
@@ -2043,7 +2089,7 @@ namespace RD_AAOW
 
 				// Слишком долгие решения игнорируются
 				SetDroppingLongSolutions (true);
-				RDInterface.RunWork (DoSearch, null, RDLocale.GetText ("DoingSearch"),
+				RDInterface.RunWork (DoSearch, null, RDLocale.GetText ("DoingGeneration"),
 					RDRunWorkFlags.CaptionInTheMiddle);
 				SolutionResults res = (SolutionResults)RDInterface.WorkResultAsInteger;
 
@@ -2061,6 +2107,8 @@ namespace RD_AAOW
 			mtx = (UInt16[,])mtc.Clone ();
 			UploadResultMatrix ();
 			currentStatus = SolutionResults.SolutionFound;
+
+			return rounds;
 			}
 
 #endif
@@ -2338,9 +2386,15 @@ namespace RD_AAOW
 				return false;
 				}
 
+			int fieldsCount;
 			switch (version)
 				{
 				case RDFormatSignatures.SAPv1:
+					fieldsCount = 25;
+					break;
+
+				case RDFormatSignatures.SAPv2:
+					fieldsCount = (int)StoredFields._Size_;
 					break;
 
 				default:
@@ -2349,7 +2403,7 @@ namespace RD_AAOW
 				}
 
 			// Загрузка (замена сохранённых настроек)
-			for (int i = 0; i < (int)StoredFields._Size_; i++)
+			for (int i = 0; i < fieldsCount; i++)
 				{
 				string s = SR.ReadLine ();
 				if (s == null)
@@ -2413,11 +2467,11 @@ namespace RD_AAOW
 				}
 			}
 
-		private static string BuildStatsLine (string CurrentValue, float DiffValue, string DiffValueAsString)
+		private static string BuildStatsLine (string CurrentValue, int DiffValue, string DiffValueAsString)
 			{
 			string sign = DiffValue < 0 ? "" : "+";
 
-			if (DiffValue == 0.0f)
+			if (DiffValue == 0)
 				return CurrentValue;
 
 			return CurrentValue + " (" + sign + DiffValueAsString + ")";
@@ -2436,7 +2490,6 @@ namespace RD_AAOW
 			uint current = GetGameScore (StoredFields.TotalScore, false);
 			int diff = (int)current - (int)GetGameScore (StoredFields.TotalScore, true);
 
-			/*values.Add (GetGameScore (StoredFields.TotalScore).ToString ("#,#0") + ScoreChar);*/
 			values.Add (BuildStatsLine (current.ToString ("#,#0") + ScoreChar, diff, diff.ToString ("#,#0")));
 
 			// 1 – 3
@@ -2445,7 +2498,6 @@ namespace RD_AAOW
 				current = GetGameScore (i, false);
 				diff = (int)current - (int)GetGameScore (i, true);
 
-				/*values.Add (GetGameScore (i).ToString ());*/
 				values.Add (BuildStatsLine (current.ToString (), diff, diff.ToString ()));
 				}
 
@@ -2480,7 +2532,6 @@ namespace RD_AAOW
 			// 7 – 9
 			for (StoredFields i = StoredFields.ChainEasy; i <= StoredFields.ChainHard; i++)
 				{
-				/*values.Add (GetGameScore (i).ToString ());*/
 				current = GetGameScore (i, false);
 				diff = (int)current - (int)GetGameScore (i, true);
 
@@ -2493,19 +2544,18 @@ namespace RD_AAOW
 
 			float accDiff = 100.0f * GetGameScore (StoredFields.CorrectChecks, true);
 			accDiff = accuracy - accDiff / GetGameScore (StoredFields.TotalChecks, true);
+			diff = (int)(accDiff * 10.0f);
 			if (float.IsNaN (accDiff))
 				accDiff = 0.0f;
 
 			if (float.IsNaN (accuracy))
 				values.Add ("—");
 			else
-				values.Add (BuildStatsLine (accuracy.ToString ("#0.0") + "%", accDiff, accDiff.ToString ("#0.0") + "%"));
-			/*values.Add (float.IsNaN (accuracy) ? "—" : accuracy.ToString ("#0.0") + "%");*/
+				values.Add (BuildStatsLine (accuracy.ToString ("#0.0") + "%", diff, accDiff.ToString ("#0.0") + "%"));
 
 			// 11 – 13
 			for (StoredFields i = StoredFields.Achi_OneOrLess_Easy; i <= StoredFields.Achi_FiveOrLess_Hard; i++)
 				{
-				/*values.Add (GetGameScore (i).ToString ());*/
 				current = GetGameScore (i, false);
 				diff = (int)current - (int)GetGameScore (i, true);
 
@@ -2515,7 +2565,6 @@ namespace RD_AAOW
 			// 14 – 16
 			for (StoredFields i = StoredFields.Achi_NoMistakes_Easy; i <= StoredFields.Achi_NoMistakes_Hard; i++)
 				{
-				/*values.Add (GetGameScore (i).ToString ());*/
 				current = GetGameScore (i, false);
 				diff = (int)current - (int)GetGameScore (i, true);
 
@@ -2523,27 +2572,31 @@ namespace RD_AAOW
 				}
 
 			// 17, 18
-			/*values.Add (GetGameScore (StoredFields.OldAchi_ThreeOrLess).ToString ());*/
-			current = GetGameScore (StoredFields.OldAchi_ThreeOrLess, false);
+			/*current = GetGameScore (StoredFields.OldAchi_ThreeOrLess, false);
 			diff = (int)current - (int)GetGameScore (StoredFields.OldAchi_ThreeOrLess, true);
 
 			values.Add (BuildStatsLine (current.ToString (), diff, diff.ToString ()));
 
-			/*values.Add (GetGameScore (StoredFields.OldAchi_NoMistakes).ToString ());*/
 			current = GetGameScore (StoredFields.OldAchi_NoMistakes, false);
 			diff = (int)current - (int)GetGameScore (StoredFields.OldAchi_NoMistakes, true);
 
-			values.Add (BuildStatsLine (current.ToString (), diff, diff.ToString ()));
+			values.Add (BuildStatsLine (current.ToString (), diff, diff.ToString ()));*/
+			values.Add ("");
+			values.Add ("");
 
 			// 19 – 21
 			for (StoredFields i = StoredFields.Achi_OneMove_Easy; i <= StoredFields.Achi_OneMove_Hard; i++)
 				{
-				/*values.Add (GetGameScore (i).ToString ());*/
 				current = GetGameScore (i, false);
 				diff = (int)current - (int)GetGameScore (i, true);
 
 				values.Add (BuildStatsLine (current.ToString (), diff, diff.ToString ()));
 				}
+
+			// 22
+			current = GetGameScore (StoredFields.GenerationRounds, false);
+			diff = (int)current - (int)GetGameScore (StoredFields.GenerationRounds, true);
+			values.Add (BuildStatsLine (current.ToString (), diff, diff.ToString ()));
 
 			// Сборка
 			string[] res = ["", ""];
@@ -2553,11 +2606,12 @@ namespace RD_AAOW
 			res[0] += RDLocale.RNRN + string.Format (statsDescriptions[2][lng], values[4], values[5], values[6]);
 			res[0] += RDLocale.RNRN + string.Format (statsDescriptions[3][lng], values[7], values[8], values[9]);
 			res[0] += RDLocale.RNRN + string.Format (statsDescriptions[4][lng], values[10]);
+			res[0] += RDLocale.RN + string.Format (statsDescriptions[10][lng], values[22]);
 
 			res[1] = string.Format (statsDescriptions[5][lng], values[11], values[12], values[13]);
 			res[1] += RDLocale.RNRN + string.Format (statsDescriptions[6][lng], values[14], values[15], values[16]);
 			res[1] += RDLocale.RNRN + string.Format (statsDescriptions[8][lng], values[19], values[20], values[21]);
-			res[1] += RDLocale.RNRN + string.Format (statsDescriptions[7][lng], values[17], values[18]);
+			/*res[1] += RDLocale.RNRN + string.Format (statsDescriptions[7][lng], values[17], values[18]);*/
 
 			values.Clear ();
 			return res;
