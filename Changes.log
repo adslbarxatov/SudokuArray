@@ -1,9 +1,14 @@
 SudokuArray: changes log
 
+Version 6.1.5:
+• Android: added new stats and leaderboards for GPG;
+• Android: locked the ability to override player stats with data from exchange file. This option
+  will (probably) be replaced with the option to draw them back from GPG if needed
+
 Version 6.1.4:
-• Implemented the ability to fill leaderboards on Google Play Games;
-• App now fills default game stats on GPG properly (total score, wins, chains and best time);
-• Game stats on GPG have been protected from empty values;
+• Android: implemented the ability to fill leaderboards on Google Play Games;
+• Android: app now fills default game stats on GPG properly (total score, wins, chains and best time);
+• Android: game stats on GPG have been protected from empty values;
 • Old achievements have been added to new counters “NoMistakes – medium” and “ThreeOrLess – medium”;
 • Added the stats counter for matrix generations in game mode
 
