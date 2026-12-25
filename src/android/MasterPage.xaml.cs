@@ -4,6 +4,7 @@ using Android.Gms.Games;
 using Android.Gms.Games.PlayerGameEvent;
 using Microsoft.Maui.ApplicationModel;
 using Microsoft.Maui.Controls;
+using System;
 using System.Threading.Tasks;
 
 namespace RD_AAOW
@@ -28,9 +29,35 @@ namespace RD_AAOW
 		private bool isLogInChecked = false;
 
 		// Ссылки на схему данных в GPG
-		private const string PGPEvent = "UpdateScore2212";
+		private const string PGPEventScore = "UpdateScore2612";
+		private const string PGPEventHonor = "UpdateHonor2612";
 		private static string[] lbIDs = [
 			"CgkIxei2rM4OEAIQEg",	// Total score
+			"CgkIxei2rM4OEAIQEw",	// Wins
+			"CgkIxei2rM4OEAIQFA",
+			"CgkIxei2rM4OEAIQFQ",
+			"",						// Unused
+			"",
+			"",						// Chains
+			"",
+			"",
+			"CgkIxei2rM4OEAIQHA",	// Time
+			"CgkIxei2rM4OEAIQHQ",
+			"CgkIxei2rM4OEAIQHg",
+			"",						// Unused
+			"",
+			"",						// TotalChecks
+			"CgkIxei2rM4OEAIQFw",	// CorrectChecks
+			"CgkIxei2rM4OEAIQRA",	// Achi *OrLess
+			"CgkIxei2rM4OEAIQRQ",
+			"CgkIxei2rM4OEAIQRg",
+			"CgkIxei2rM4OEAIQRw",	// Achi NoMistakes
+			"CgkIxei2rM4OEAIQSA",
+			"CgkIxei2rM4OEAIQSQ",
+			"CgkIxei2rM4OEAIQSg",	// Achi OneMove
+			"CgkIxei2rM4OEAIQSw",
+			"CgkIxei2rM4OEAIQTA",
+			""						// Generation rounds
 			];
 
 		// Дескрипторы записи статистики
@@ -42,13 +69,13 @@ namespace RD_AAOW
 			{
 			base.OnAppearing ();
 
-			if (!isLogInChecked && SudokuArrayMath.SendToGooglePlayGames && !isLoggedIn)
-				{
-				isLogInChecked = true;
+			if (isLogInChecked || !SudokuArrayMath.SendToGooglePlayGames ||
+				SudokuArrayMath.StatsSendingLockdown || isLoggedIn)
+				return;
 
-				// Запускаем без await, чтобы не тормозить рендеринг страницы
-				_ = InitializeGooglePlayGamesAsync ();
-				}
+			// Запускаем без await, чтобы не тормозить рендеринг страницы
+			isLogInChecked = true;
+			_ = InitializeGooglePlayGamesAsync ();
 			}
 
 		private async Task InitializeGooglePlayGamesAsync ()
@@ -96,6 +123,14 @@ namespace RD_AAOW
 			}
 
 		/// <summary>
+		/// Метод блокирует отправку данных в аккаунт GPG в текущей сессии
+		/// </summary>
+		public void LockdownGPGSending ()
+			{
+			isLoggedIn = false;
+			}
+
+		/// <summary>
 		/// Метод отправляет результаты игры в аккаунт Google Play Games
 		/// </summary>
 		public void SendScoreToGoogle ()
@@ -108,9 +143,9 @@ namespace RD_AAOW
 			if (score == null)
 				return;
 
-			PlayerGameEvent.Builder pgeb = new PlayerGameEvent.Builder (PGPEvent);
+			// Событие, связанное с очками
+			PlayerGameEvent.Builder pgeb = new PlayerGameEvent.Builder (PGPEventScore);
 
-			/*pgeb.AddProperty (StoredFields.TotalScore.ToString (), score[0].ToString ());*/
 			for (StoredFields i = 0; i < StoredFields._Size_; i++)
 				{
 				// Защита от посторонних значений
@@ -125,36 +160,84 @@ namespace RD_AAOW
 					case StoredFields._Unused2_:
 					case StoredFields._Unused3_:
 					case StoredFields._Unused4_:
+
+					// Объединено с полем TotalChecks
+					case StoredFields.TotalChecks:
+
+					// Остальное (неучтённое)
+					default:
 						continue;
 
 					// Статистика и таблицы лидеров
 					case StoredFields.TotalScore:
+					case StoredFields.WinsEasy:
+					case StoredFields.WinsMedium:
+					case StoredFields.WinsHard:
 						pgeb.AddProperty (i.ToString (), (long)score[idx]);
 						leaderboardsClient.SubmitScore (lbIDs[idx], (long)score[idx]);
 						break;
 
+					case StoredFields.CorrectChecks:
+						double v = (double)score[idx] / score[idx - 1];
+						pgeb.AddProperty (i.ToString (), Math.Round (v, 2, MidpointRounding.ToZero));
+						leaderboardsClient.SubmitScore (lbIDs[idx], (long)(v * 10000.0));
+						break;
+
 					// Только статистика
-					case StoredFields.WinsEasy:
-					case StoredFields.WinsMedium:
-					case StoredFields.WinsHard:
 					case StoredFields.ChainEasy:
 					case StoredFields.ChainMedium:
 					case StoredFields.ChainHard:
+					case StoredFields.GenerationRounds:
+						pgeb.AddProperty (i.ToString (), (long)score[idx]);
+						break;
+
 					case StoredFields.TimeEasy:
 					case StoredFields.TimeMedium:
 					case StoredFields.TimeHard:
 						pgeb.AddProperty (i.ToString (), (long)score[idx]);
+						leaderboardsClient.SubmitScore (lbIDs[idx], (long)score[idx] * 1000);
 						break;
-
-					// !!! Временный вариант
-					default:
-						continue;
 					}
-
-				/*pgeb.AddProperty (i.ToString (), (long)score[(int)i]);*/
 				}
 
 			gameStatsClient.RecordEvent (pgeb.Build ());
+			pgeb.Dispose ();
+
+			pgeb = new PlayerGameEvent.Builder (PGPEventHonor);
+
+			for (StoredFields i = 0; i < StoredFields._Size_; i++)
+				{
+				// Защита от посторонних значений
+				int idx = (int)i;
+				if ((score[idx] == 0) || (score[idx] == uint.MaxValue))
+					continue;
+
+				switch (i)
+					{
+					// Остальное (неучтённое)
+					default:
+						continue;
+
+					// Статистика и таблицы лидеров
+					case StoredFields.Achi_OneOrLess_Easy:
+					case StoredFields.Achi_ThreeOrLess_Medium:
+					case StoredFields.Achi_FiveOrLess_Hard:
+					case StoredFields.Achi_NoMistakes_Easy:
+					case StoredFields.Achi_NoMistakes_Medium:
+					case StoredFields.Achi_NoMistakes_Hard:
+					case StoredFields.Achi_OneMove_Easy:
+					case StoredFields.Achi_OneMove_Medium:
+					case StoredFields.Achi_OneMove_Hard:
+						pgeb.AddProperty (i.ToString (), (long)score[idx]);
+						leaderboardsClient.SubmitScore (lbIDs[idx], (long)score[idx]);
+						break;
+					}
+				}
+
+			gameStatsClient.RecordEvent (pgeb.Build ());
+			pgeb.Dispose ();
+
+			// Отправка
 			gameStatsClient.RequestEventsUpload ();
 			}
 

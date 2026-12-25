@@ -262,8 +262,7 @@ namespace RD_AAOW
 			inputSL[inputSL.Count - 1].Add (menuButton);
 
 			// Подсказка о выполнении решения
-			solutionTipLabel = RDInterface.ApplyLabelSettings (solutionPage, null, " " /*RDLocale.GetText ("SolutionTip")*/,
-				RDLabelTypes.TipCenter);
+			solutionTipLabel = RDInterface.ApplyLabelSettings (solutionPage, null, " ", RDLabelTypes.TipCenter);
 			inputField.Add (solutionTipLabel);
 
 			masterField.Add (inputField);
@@ -910,7 +909,7 @@ namespace RD_AAOW
 					if (win)
 						score += SudokuArrayMath.GetScore (ScoreTypes.GameCompletion);
 
-					// Отображение сведений о достижениях (обязательно до обновления очков)
+					// Отображение сведений о наградах (обязательно до обновления очков)
 					string achiLine = "";
 					for (StoredFields i = StoredFields.Achi_OneOrLess_Easy; i <= StoredFields.Achi_OneMove_Hard; i++)
 						{
@@ -1181,7 +1180,7 @@ namespace RD_AAOW
 			if (googlePlayGamesSwitch != null)
 				{
 #if ENABLE_GPG
-				if (SudokuArrayMath.AppModeIsGame)
+				if (SudokuArrayMath.AppModeIsGame && !SudokuArrayMath.StatsSendingLockdown)
 					googlePlayGamesSwitch.IsEnabled = true;
 				else
 #else
@@ -1407,6 +1406,14 @@ namespace RD_AAOW
 		private async void LoadProfile_Clicked (object sender, EventArgs e)
 			{
 			// Контроль
+#if ENABLE_GPG
+			if (SudokuArrayMath.SendToGooglePlayGames && !await RDInterface.ShowMessage (
+				RDLocale.GetText ("LockdownMessage"),
+				RDLocale.GetDefaultText (RDLDefaultTexts.Button_Yes),
+				RDLocale.GetDefaultText (RDLDefaultTexts.Button_No)))
+				return;
+#endif
+
 			if (!flags.HasFlag (RDAppStartupFlags.CanReadFiles))
 				{
 				if (await RDInterface.ShowMessage (
@@ -1420,10 +1427,22 @@ namespace RD_AAOW
 
 			// Попытка считывания файла
 			string line = await RDGenerics.LoadFromFile (RDEncodings.UTF8);
-			if (SudokuArrayMath.ParseExchangeFile (line))
-				ShowScore (false);
-			else
+			if (!SudokuArrayMath.ParseExchangeFile (line))
+				{
 				RDInterface.ShowBalloon (RDLocale.GetText ("ScoresExchangeError"), true);
+				return;
+				}
+
+			// Блокировка и отображение
+#if ENABLE_GPG
+			if (SudokuArrayMath.SendToGooglePlayGames)
+				{
+				SudokuArrayMath.LockdownGPGSending ();
+				((MasterPage)RDInterface.MasterPage).LockdownGPGSending ();
+				GameModeSwitch_Toggled (null, null);
+				}
+#endif
+			ShowScore (false);
 			}
 
 		// Сохранение результатов игры

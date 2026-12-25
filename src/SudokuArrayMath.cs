@@ -287,12 +287,12 @@ namespace RD_AAOW
 		TimeHard = 9 + MatrixDifficulty.Hard,
 
 		/// <summary>
-		/// Поле, ранее использовавшееся для хранения неразделённых достижений «не более трёх»
+		/// Поле, ранее использовавшееся для хранения неразделённых наград «не более трёх»
 		/// </summary>
 		_Unused3_ = 12,
 
 		/// <summary>
-		/// Поле, ранее использовавшееся для хранения неразделённых достижений «без ошибок»
+		/// Поле, ранее использовавшееся для хранения неразделённых наград «без ошибок»
 		/// </summary>
 		_Unused4_ = 13,
 
@@ -307,47 +307,47 @@ namespace RD_AAOW
 		CorrectChecks = 15,
 
 		/// <summary>
-		/// Достижение «одна проверка или менее» на простой сложности
+		/// Награда «одна проверка или менее» на простой сложности
 		/// </summary>
 		Achi_OneOrLess_Easy = 16 + MatrixDifficulty.Easy,
 
 		/// <summary>
-		/// Достижение «три проверки или менее» на средней сложности
+		/// Награда «три проверки или менее» на средней сложности
 		/// </summary>
 		Achi_ThreeOrLess_Medium = 16 + MatrixDifficulty.Medium,
 
 		/// <summary>
-		/// Достижение «пять проверок или менее» на высокой сложности
+		/// Награда «пять проверок или менее» на высокой сложности
 		/// </summary>
 		Achi_FiveOrLess_Hard = 16 + MatrixDifficulty.Hard,
 
 		/// <summary>
-		/// Достижение «без ошибок» на простой сложности
+		/// Награда «без ошибок» на простой сложности
 		/// </summary>
 		Achi_NoMistakes_Easy = 19 + MatrixDifficulty.Easy,
 
 		/// <summary>
-		/// Достижение «без ошибок» на средней сложности
+		/// Награда «без ошибок» на средней сложности
 		/// </summary>
 		Achi_NoMistakes_Medium = 19 + MatrixDifficulty.Medium,
 
 		/// <summary>
-		/// Достижение «без ошибок» на высокой сложности
+		/// Награда «без ошибок» на высокой сложности
 		/// </summary>
 		Achi_NoMistakes_Hard = 19 + MatrixDifficulty.Hard,
 
 		/// <summary>
-		/// Достижение «одним ходом» на простой сложности
+		/// Награда «одним ходом» на простой сложности
 		/// </summary>
 		Achi_OneMove_Easy = 22 + MatrixDifficulty.Easy,
 
 		/// <summary>
-		/// Достижение «одним ходом» на средней сложности
+		/// Награда «одним ходом» на средней сложности
 		/// </summary>
 		Achi_OneMove_Medium = 22 + MatrixDifficulty.Medium,
 
 		/// <summary>
-		/// Достижение «одним ходом» на высокой сложности
+		/// Награда «одним ходом» на высокой сложности
 		/// </summary>
 		Achi_OneMove_Hard = 22 + MatrixDifficulty.Hard,
 
@@ -376,8 +376,6 @@ namespace RD_AAOW
 		//	один, клетка считается вычисленной. При	этом очевидно, что её
 		//	значение будет степенью числа 2. Определение этого состояния
 		//	является критерием решения задачи
-
-		#region Константы
 
 		/// <summary>
 		/// Размер стороны судоку
@@ -409,18 +407,6 @@ namespace RD_AAOW
 
 		// Ограничение поля Лучшее время (не более недели)
 		private const uint gameScore_TimeLimit = 60 * 60 * 24 * 7;
-
-		// Имена ключей, используемые для хранения настроек
-		private const string appModePar = "AppMode";
-		private const string sudokuFieldUPar = "SudokuFieldU";
-		private const string gameModePar = "GameMode";
-		private const string colorSchemePar = "ColorScheme";
-		private const string cellsAppearancePar = "CellsAppearance";
-		private const string gameStartDatePar = "GameStartDate";
-		private const string showAffectedCellsPar = "ShowAffectedCells";
-		private const string showFreeDigitsFlagPar = "ShowFreeDigitsFlag";
-		private const string showStatsOnWinFlagPar = "ShowStatsOnWinFlag";
-		private const string sendToGooglePlayGamesPar = "SendToGooglePlayGames";
 
 		// Общие эмоджи
 
@@ -462,10 +448,6 @@ namespace RD_AAOW
 		/// Расширение файла обмена выигрышами
 		/// </summary>
 		public const string ExchangeFileExt = ".sap";
-
-		#endregion
-
-		#region Поля
 
 		// Главная расчётная матрица
 		private static UInt16[,] mtx = new UInt16[SideSize, SideSize];
@@ -588,10 +570,10 @@ namespace RD_AAOW
 		private static uint failedChecks = 100;
 
 		// Текстовые представления полей для статистики игры
-		// Текстовые сообщения о достижениях
+		// Текстовые сообщения о наградах
 		private static string[] achiCharacters = ["🕐", "🕒", "🕔", "🙂", "😀", "😍", "🥉", "🥈", "🥇"];
 
-		private static string[][] statsDescriptions = [
+		private static string[][] statsDescriptions2 = [
 			["Общий выигрыш: {0:S}", "Total score: {0:S}"],
 
 			["Завершённые игры:\r\n• простые – {0:S}\r\n• средние – {1:S}\r\n• сложные – {2:S}",
@@ -605,10 +587,10 @@ namespace RD_AAOW
 
 			["Успешные проверки: {0:S}", "Successful checks: {0:S}"],
 
-			["Достижения\r\n\r\n" + achiCharacters[0] + " «Один или менее» – {0:S}\r\n" +
+			["Награды\r\n\r\n" + achiCharacters[0] + " «Один или менее» – {0:S}\r\n" +
 				achiCharacters[1] + " «Три или менее» – {1:S}\r\n" +
 				achiCharacters[2] + " «Пять или менее» – {2:S}",
-			"Achievements\r\n\r\n" + achiCharacters[0] + " “One of less” – {0:S}\r\n" +
+			"Honors\r\n\r\n" + achiCharacters[0] + " “One of less” – {0:S}\r\n" +
 				achiCharacters[1] + " “Three of less” – {1:S}\r\n" +
 				achiCharacters[2] + " “Five of less” – {2:S}"],
 
@@ -619,9 +601,8 @@ namespace RD_AAOW
 				achiCharacters[4] + " “No mistakes / medium” – {1:S}\r\n" +
 				achiCharacters[5] + " “No mistakes / hard” – {2:S}"],
 
-			/*["🗓️ Старые «три или менее» – {0:S}\r\n🗓️ Старые «без ошибок» – {1:S}",
-			"🗓️ Old “three of less” – {0:S}\r\n🗓️ Old “no mistakes” – {1:S}"],*/
-			["", ""],
+			/*["", ""],*/
+			["Раундов генерации: {0:S}", "Generation rounds: {0:S}"],
 
 			[achiCharacters[6] + " «За один ход / простая» – {0:S}\r\n" +
 				achiCharacters[7] + " «За один ход / средняя» – {1:S}\r\n" +
@@ -630,55 +611,55 @@ namespace RD_AAOW
 				achiCharacters[7] + " “In one move / medium” – {1:S}\r\n" +
 				achiCharacters[8] + " “In one move / hard” – {2:S}"],
 
-			[" секунд", " seconds"],
+			[" секунд", " seconds"]
 
-			["Раундов генерации: {0:S}", "Generation rounds: {0:S}"],
+			/*["Раундов генерации: {0:S}", "Generation rounds: {0:S}"],*/
 			];
 
 		private static string[][] achiDescriptions = [
-			[achiCharacters[0] + "\r\nДостижение «один или менее»\r\n\r\nВыдаётся каждый раз, " +
+			[achiCharacters[0] + "\r\nНаграда «один или менее»\r\n\r\nВыдаётся каждый раз, " +
 				"когда не более одной проверки сделано в лёгкой игре",
-			achiCharacters[0] + "\r\n“One or less” achievement\r\n\r\nAppears every time when " +
+			achiCharacters[0] + "\r\n“One or less” honor\r\n\r\nAppears every time when " +
 				"one or less checks done on easy game mode"],
 
-			[achiCharacters[1] + "\r\nДостижение «три или менее»\r\n\r\nВыдаётся каждый раз, " +
+			[achiCharacters[1] + "\r\nНаграда «три или менее»\r\n\r\nВыдаётся каждый раз, " +
 				"когда не более трёх проверок сделано в средней игре",
-			achiCharacters[1] + "\r\n“Three or less” achievement\r\n\r\nAppears every time " +
+			achiCharacters[1] + "\r\n“Three or less” honor\r\n\r\nAppears every time " +
 				"when three or less checks done on medium game mode"],
 
-			[achiCharacters[2] + "\r\nДостижение «пять или менее»\r\n\r\nВыдаётся каждый раз, " +
+			[achiCharacters[2] + "\r\nНаграда «пять или менее»\r\n\r\nВыдаётся каждый раз, " +
 				"когда не более пяти проверок сделано в сложной игре",
-			achiCharacters[2] + "\r\n“Five or less” achievement\r\n\r\nAppears every time when " +
+			achiCharacters[2] + "\r\n“Five or less” honor\r\n\r\nAppears every time when " +
 				"five or less checks done on hard game mode"],
 
-			[achiCharacters[3] + "\r\nДостижение «без ошибок / лёгкое»\r\n\r\nВыдаётся каждый раз, " +
+			[achiCharacters[3] + "\r\nНаграда «без ошибок / лёгкое»\r\n\r\nВыдаётся каждый раз, " +
 				"когда все проверки оказываются успешными в лёгкой игре",
-			achiCharacters[3] + "\r\n“No mistakes / easy” achievement\r\n\r\nAppears every time when " +
+			achiCharacters[3] + "\r\n“No mistakes / easy” honor\r\n\r\nAppears every time when " +
 				"all checks are successful on easy game mode"],
 
-			[achiCharacters[4] + "\r\nДостижение «без ошибок / среднее»\r\n\r\nВыдаётся каждый раз," +
-				" когда все проверки оказываются успешными в средней игре",
-			achiCharacters[4] + "\r\n“No mistakes / medium” achievement\r\n\r\nAppears every time " +
+			[achiCharacters[4] + "\r\nНаграда «без ошибок / среднее»\r\n\r\nВыдаётся каждый раз, " +
+				"когда все проверки оказываются успешными в средней игре",
+			achiCharacters[4] + "\r\n“No mistakes / medium” honor\r\n\r\nAppears every time " +
 				"when all checks are successful on medium game mode"],
 
-			[achiCharacters[5] + "\r\nДостижение «без ошибок / сложное»\r\n\r\nВыдаётся каждый раз, " +
+			[achiCharacters[5] + "\r\nНаграда «без ошибок / сложное»\r\n\r\nВыдаётся каждый раз, " +
 				"когда все проверки оказываются успешными в сложной игре",
-			achiCharacters[5] + "\r\n“No mistakes / hard” achievement\r\n\r\nAppears every time when " +
+			achiCharacters[5] + "\r\n“No mistakes / hard” honor\r\n\r\nAppears every time when " +
 				"all checks are successful on hard game mode"],
 
-			[achiCharacters[6] + "\r\nДостижение «за один ход / лёгкое»\r\n\r\nВыдаётся каждый раз, " +
+			[achiCharacters[6] + "\r\nНаграда «за один ход / лёгкое»\r\n\r\nВыдаётся каждый раз, " +
 				"когда последняя проверка в лёгкой игре является единственной",
-			achiCharacters[6] + "\r\n“In one move / easy” achievement\r\n\r\nAppears every time when " +
+			achiCharacters[6] + "\r\n“In one move / easy” honor\r\n\r\nAppears every time when " +
 				"the last check in an easy game is the only one"],
 
-			[achiCharacters[7] + "\r\nДостижение «за один ход / среднее»\r\n\r\nВыдаётся каждый раз, " +
+			[achiCharacters[7] + "\r\nНаграда «за один ход / среднее»\r\n\r\nВыдаётся каждый раз, " +
 				"когда последняя проверка в средней игре является единственной",
-			achiCharacters[7] + "\r\n“In one move / medium” achievement\r\n\r\nAppears every time when " +
+			achiCharacters[7] + "\r\n“In one move / medium” honor\r\n\r\nAppears every time when " +
 				"the last check in a medium game is the only one"],
 
-			[achiCharacters[8] + "\r\nДостижение «за один ход / сложное»\r\n\r\nВыдаётся каждый раз, " +
+			[achiCharacters[8] + "\r\nНаграда «за один ход / сложное»\r\n\r\nВыдаётся каждый раз, " +
 				"когда последняя проверка в сложной игре является единственной",
-			achiCharacters[8] + "\r\n“In one move / hard” achievement\r\n\r\nAppears every time when " +
+			achiCharacters[8] + "\r\n“In one move / hard” honor\r\n\r\nAppears every time when " +
 				"the last check in a hard game is the only one"]
 			];
 
@@ -693,10 +674,6 @@ namespace RD_AAOW
 			["Для этой ячейки подходят: ",
 			"Digits for this cell: "],
 			];
-
-		#endregion
-
-		#region Свойства
 
 		/// <summary>
 		/// Возвращает текущий результат инициализации или решения задачи
@@ -762,6 +739,7 @@ namespace RD_AAOW
 				RDGenerics.SetSettings (showAffectedCellsPar, (uint)value);
 				}
 			}
+		private const string showAffectedCellsPar = "ShowAffectedCells";
 
 		/// <summary>
 		/// Возвращает или задаёт режим работы приложения
@@ -777,6 +755,7 @@ namespace RD_AAOW
 				RDGenerics.SetSettings (appModePar, value);
 				}
 			}
+		private const string appModePar = "AppMode";
 
 #if ENABLE_GPG
 
@@ -793,6 +772,29 @@ namespace RD_AAOW
 				{
 				RDGenerics.SetSettings (sendToGooglePlayGamesPar, value);
 				}
+			}
+		private const string sendToGooglePlayGamesPar = "SendToGooglePlayGames";
+
+		/// <summary>
+		/// Возвращает флаг блокировки отправки данных в Google Play Games
+		/// (true в случае загрузки игровой статистики из файла)
+		/// </summary>
+		public static bool StatsSendingLockdown
+			{
+			get
+				{
+				return RDGenerics.GetSettings (statsSendingLockdownPar, false);
+				}
+			}
+		private const string statsSendingLockdownPar = "StatsSendingLockdown";
+
+		/// <summary>
+		/// Метод взводит блокировки отправки данных в Google Play Games
+		/// </summary>
+		public static void LockdownGPGSending ()
+			{
+			RDGenerics.SetSettings (statsSendingLockdownPar, true);
+			SendToGooglePlayGames = false;
 			}
 
 #endif
@@ -812,6 +814,7 @@ namespace RD_AAOW
 				RDGenerics.SetSettings (showFreeDigitsFlagPar, value);
 				}
 			}
+		private const string showFreeDigitsFlagPar = "ShowFreeDigitsFlag";
 
 		/// <summary>
 		/// Возвращает или задаёт флаг отображения статистики игры в случае выигрыша
@@ -827,6 +830,7 @@ namespace RD_AAOW
 				RDGenerics.SetSettings (showStatsOnWinFlagPar, value);
 				}
 			}
+		private const string showStatsOnWinFlagPar = "ShowStatsOnWinFlag";
 
 		/// <summary>
 		/// Возвращает или задаёт номер цветовой схемы приложения
@@ -847,6 +851,7 @@ namespace RD_AAOW
 				RDGenerics.SetSettings (colorSchemePar, (uint)colorIndex);
 				}
 			}
+		private const string colorSchemePar = "ColorScheme";
 
 		/// <summary>
 		/// Возвращает или задаёт номер представления значений в ячейках
@@ -867,6 +872,7 @@ namespace RD_AAOW
 				RDGenerics.SetSettings (cellsAppearancePar, (uint)cellsAppIndex);
 				}
 			}
+		private const string cellsAppearancePar = "CellsAppearance";
 
 		/// <summary>
 		/// Возвращает или задаёт текущее состояние поля ввода в представлении «цифры».
@@ -892,6 +898,7 @@ namespace RD_AAOW
 				RDGenerics.SetSettings (sudokuFieldUPar, line);
 				}
 			}
+		private const string sudokuFieldUPar = "SudokuFieldU";
 
 		/// <summary>
 		/// Возвращает или задаёт последний использованный игровой режим
@@ -908,6 +915,7 @@ namespace RD_AAOW
 				RDGenerics.SetSettings (gameModePar, (uint)value);
 				}
 			}
+		private const string gameModePar = "GameMode";
 
 		/// <summary>
 		/// Возвращает цвет фона страницы или окна для текущей цветовой схемы
@@ -1013,6 +1021,7 @@ namespace RD_AAOW
 					value.ToString (RDLocale.GetCulture (RDLanguages.en_us)));
 				}
 			}
+		private const string gameStartDatePar = "GameStartDate";
 
 		/// <summary>
 		/// Возвращает примечание к последней возвращённой последовательности цифр,
@@ -1026,10 +1035,6 @@ namespace RD_AAOW
 				}
 			}
 		private static string lastFreeDigitsDescription = "";
-
-		#endregion
-
-		#region Вспомогательные методы
 
 		// Определение чисел, являющихся степенью числа 2
 		//
@@ -1640,7 +1645,7 @@ namespace RD_AAOW
 					if ((seconds <= gameScore_TimeLimit) && (seconds < v))
 						SetGameScore (item, (uint)seconds);
 
-					// Проверка достижений
+					// Проверка наград
 					for (StoredFields i = StoredFields.Achi_OneOrLess_Easy; i <= StoredFields.Achi_OneMove_Hard; i++)
 						{
 						if (CheckAchievement (i))
@@ -1714,10 +1719,10 @@ namespace RD_AAOW
 			}
 
 		/// <summary>
-		/// Метод проверяет наличие факта достижения по его номеру
+		/// Метод проверяет наличие награды по её номеру
 		/// </summary>
-		/// <param name="AchiNumber">Номер достижения</param>
-		/// <returns>Возвращает false, если достижение не выполнено, или номер указан некорректно</returns>
+		/// <param name="AchiNumber">Номер награды</param>
+		/// <returns>Возвращает false, если награда не получена, или номер указан некорректно</returns>
 		public static bool CheckAchievement (StoredFields AchiNumber)
 			{
 			switch (AchiNumber)
@@ -1751,20 +1756,15 @@ namespace RD_AAOW
 
 				case StoredFields.Achi_OneMove_Hard:
 					return (difficulty == MatrixDifficulty.Hard) && (successfulChecks + failedChecks < 1);
-
-				/*// Старые достижения (не обновляются – только отображение)
-				case StoredFields.OldAchi_NoMistakes:
-				case StoredFields.OldAchi_ThreeOrLess:
-					return false;*/
 				}
 
 			return false;
 			}
 
 		/// <summary>
-		/// Метод получает описание достижения по его номеру
+		/// Метод получает описание награды по её номеру
 		/// </summary>
-		/// <param name="AchiNumber">Номер достижения</param>
+		/// <param name="AchiNumber">Номер награды</param>
 		/// <returns>Возвращает пустую строку, если номер указан некорректно</returns>
 		public static string GetAchievementDescription (StoredFields AchiNumber)
 			{
@@ -1789,9 +1789,9 @@ namespace RD_AAOW
 			}
 
 		/// <summary>
-		/// Метод получает символ достижения по его номеру
+		/// Метод получает символ награды по её номеру
 		/// </summary>
-		/// <param name="AchiNumber">Номер достижения</param>
+		/// <param name="AchiNumber">Номер награды</param>
 		/// <returns>Возвращает пустую строку, если номер указан некорректно</returns>
 		public static string GetAchievementCharacter (StoredFields AchiNumber)
 			{
@@ -1813,8 +1813,6 @@ namespace RD_AAOW
 
 			return "";
 			}
-
-		#endregion
 
 		/// <summary>
 		/// Метод инициализирует матрицу и готовит класс к выполнению решения
@@ -2059,7 +2057,6 @@ namespace RD_AAOW
 			UploadResultMatrix ();
 			currentStatus = SolutionResults.SolutionFound;
 
-			/*return true;*/
 			return rounds;
 			}
 
@@ -2479,8 +2476,8 @@ namespace RD_AAOW
 
 		/// <summary>
 		/// Возвращает два раздела статистики:
-		///  0. Выигрыши;
-		///  1. Достижения
+		///  0. Выигрыши
+		///  1. Награды
 		/// </summary>
 		public static string[] GetStatsValues ()
 			{
@@ -2526,7 +2523,7 @@ namespace RD_AAOW
 				bestTime /= 60;
 				string h = bestTime.ToString ();
 
-				values.Add (BuildStatsLine (h + ":" + m + ":" + s, diff, diff.ToString () + statsDescriptions[9][lng]));
+				values.Add (BuildStatsLine (h + ":" + m + ":" + s, diff, diff.ToString () + statsDescriptions2[9][lng]));
 				}
 
 			// 7 – 9
@@ -2544,14 +2541,15 @@ namespace RD_AAOW
 
 			float accDiff = 100.0f * GetGameScore (StoredFields.CorrectChecks, true);
 			accDiff = accuracy - accDiff / GetGameScore (StoredFields.TotalChecks, true);
-			diff = (int)(accDiff * 10.0f);
+			
 			if (float.IsNaN (accDiff))
 				accDiff = 0.0f;
+			diff = (int)(accDiff * 100.0f);
 
 			if (float.IsNaN (accuracy))
 				values.Add ("—");
 			else
-				values.Add (BuildStatsLine (accuracy.ToString ("#0.0") + "%", diff, accDiff.ToString ("#0.0") + "%"));
+				values.Add (BuildStatsLine (accuracy.ToString ("#0.00") + "%", diff, accDiff.ToString ("#0.00") + "%"));
 
 			// 11 – 13
 			for (StoredFields i = StoredFields.Achi_OneOrLess_Easy; i <= StoredFields.Achi_FiveOrLess_Hard; i++)
@@ -2572,15 +2570,6 @@ namespace RD_AAOW
 				}
 
 			// 17, 18
-			/*current = GetGameScore (StoredFields.OldAchi_ThreeOrLess, false);
-			diff = (int)current - (int)GetGameScore (StoredFields.OldAchi_ThreeOrLess, true);
-
-			values.Add (BuildStatsLine (current.ToString (), diff, diff.ToString ()));
-
-			current = GetGameScore (StoredFields.OldAchi_NoMistakes, false);
-			diff = (int)current - (int)GetGameScore (StoredFields.OldAchi_NoMistakes, true);
-
-			values.Add (BuildStatsLine (current.ToString (), diff, diff.ToString ()));*/
 			values.Add ("");
 			values.Add ("");
 
@@ -2601,17 +2590,16 @@ namespace RD_AAOW
 			// Сборка
 			string[] res = ["", ""];
 
-			res[0] = string.Format (statsDescriptions[0][lng], values[0]);
-			res[0] += RDLocale.RNRN + string.Format (statsDescriptions[1][lng], values[1], values[2], values[3]);
-			res[0] += RDLocale.RNRN + string.Format (statsDescriptions[2][lng], values[4], values[5], values[6]);
-			res[0] += RDLocale.RNRN + string.Format (statsDescriptions[3][lng], values[7], values[8], values[9]);
-			res[0] += RDLocale.RNRN + string.Format (statsDescriptions[4][lng], values[10]);
-			res[0] += RDLocale.RN + string.Format (statsDescriptions[10][lng], values[22]);
+			res[0] = string.Format (statsDescriptions2[0][lng], values[0]);
+			res[0] += RDLocale.RNRN + string.Format (statsDescriptions2[1][lng], values[1], values[2], values[3]);
+			res[0] += RDLocale.RNRN + string.Format (statsDescriptions2[2][lng], values[4], values[5], values[6]);
+			res[0] += RDLocale.RNRN + string.Format (statsDescriptions2[3][lng], values[7], values[8], values[9]);
+			res[0] += RDLocale.RNRN + string.Format (statsDescriptions2[4][lng], values[10]);
+			res[0] += RDLocale.RN + string.Format (statsDescriptions2[7][lng], values[22]);
 
-			res[1] = string.Format (statsDescriptions[5][lng], values[11], values[12], values[13]);
-			res[1] += RDLocale.RNRN + string.Format (statsDescriptions[6][lng], values[14], values[15], values[16]);
-			res[1] += RDLocale.RNRN + string.Format (statsDescriptions[8][lng], values[19], values[20], values[21]);
-			/*res[1] += RDLocale.RNRN + string.Format (statsDescriptions[7][lng], values[17], values[18]);*/
+			res[1] = string.Format (statsDescriptions2[5][lng], values[11], values[12], values[13]);
+			res[1] += RDLocale.RNRN + string.Format (statsDescriptions2[6][lng], values[14], values[15], values[16]);
+			res[1] += RDLocale.RNRN + string.Format (statsDescriptions2[8][lng], values[19], values[20], values[21]);
 
 			values.Clear ();
 			return res;

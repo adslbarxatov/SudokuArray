@@ -272,15 +272,6 @@
   <data name="Highlight2" xml:space="preserve">
     <value>Линии и квадраты</value>
   </data>
-  <data name="AppModeMessage" xml:space="preserve">
-    <value>Игровой режим активен: {1:S}
-
-Текущая сложность: {0:S}
-
-Приложение ведёт учёт выигрышей: {1:S}
-
-Изменение сгенерированных ячеек недоступно: {1:S}</value>
-  </data>
   <data name="Menu3" xml:space="preserve">
     <value>Инфо</value>
   </data>
@@ -294,7 +285,7 @@
     <value>Импорт результатов игры</value>
   </data>
   <data name="ScoresExchangeError" xml:space="preserve">
-    <value>Файл не содержит результатов игры SudokuArray</value>
+    <value>Указанный файл повреждён или имеет неподдерживаемую версию</value>
   </data>
   <data name="ExchangeButton" xml:space="preserve">
     <value>Перенос выигрышей</value>
@@ -327,5 +318,12 @@
   </data>
   <data name="GenerationTip" xml:space="preserve">
     <value>Генерация выполняется...</value>
+  </data>
+  <data name="LockdownMessage" xml:space="preserve">
+    <value>Внимание!
+
+Загрузка игровой статистики из файла приведёт к блокировке отправки данных в аккаунт Google Play Games. Для возобновления отправки потребуется сбросить настройки приложения.
+
+Продолжить?</value>
   </data>
 </root>

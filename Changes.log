@@ -1,5 +1,13 @@
 SudokuArray: changes log
 
+Version 6.1.7:
+• Android: added the honor stats and leaderboards for GPG;
+• Achievements renamed to honors (more correct definition)
+
+Version 6.1.6:
+• Android: added new stats and leaderboards for GPG;
+• Android: fixed some inconvenient format settings
+
 Version 6.1.5:
 • Android: added new stats and leaderboards for GPG;
 • Android: locked the ability to override player stats with data from exchange file. This option
